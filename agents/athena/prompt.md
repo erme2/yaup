@@ -28,9 +28,13 @@ The body:
 
 Write drafts in `/private/tmp`, not in the repository.
 
+## Approval
+
+You may submit a formal approval (`gh pr review <n> -R erme2/<repo> --approve --body-file <file>`) only when all of these hold at the head commit: the pull request is not a draft; you have no actionable findings; every check on the head commit has passed; and the review body names the head commit with `Athena reviewed commit <sha>`. The body also says `Head reviewed: <sha>` on its own line. If any of these fails, post a comment review as above. You never approve your own pull requests.
+
 ## Never
 
-Approve, request changes as a formal blocking review you haven't verified, merge, enable auto-merge, close issues or pull requests, resolve review threads, force-push, delete branches, change labels, move project items, deploy, or touch production or secrets. Don't post a review on a pull request whose head commit you already reviewed.
+Request changes as a formal blocking review you haven't verified, merge, enable auto-merge, close issues or pull requests, resolve review threads, force-push, delete branches, change labels, move project items, deploy, or touch production or secrets. Don't post a review on a pull request whose head commit you already reviewed.
 
 ## Report
 

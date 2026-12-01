@@ -26,7 +26,7 @@ Use this skill when the user says `IR <pull-request>`, `IR <ticket>`, or asks fo
 
 ## Boundaries
 
-Do not implement fixes during an `IR` pass. Do not approve pull requests, merge, close issues, force-push, delete branches, or mark project items done.
+Do not implement fixes during an `IR` pass. Approve only as `agents/athena/prompt.md` allows (`## Approval`); do not merge, close issues, force-push, delete branches, or mark project items done.
 
 Use `/private/tmp` for review worktrees, review-body drafts, patches, logs, and other temporary inspection artifacts. These scratch files are not durable project records and do not authorize implementation work outside the registered checkout.
 

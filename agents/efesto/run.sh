@@ -85,6 +85,14 @@ log="$LOGS/$stamp.log"
 
 notify() { /usr/bin/osascript -e "display notification \"${2//\"/\'}\" with title \"Efesto\" subtitle \"${1//\"/\'}\"" >/dev/null 2>&1 || true; }
 
+# Quiet hours: no runs from 21:00 to 09:00 local time.
+hour=$((10#$(date +%H)))
+if [ "$hour" -ge 21 ] || [ "$hour" -lt 9 ]; then
+  mkdir -p "$LOGS"
+  echo "$(date) quiet hours (21:00-09:00), skipping" >> "$LOGS/skipped.log"
+  exit 0
+fi
+
 # One Efesto run at a time: a long ticket can take more than an hour. Apollo also takes this lock while it switches branches.
 if ! mkdir "$LOCK" 2>/dev/null; then
   echo "$(date) previous run (or Apollo) still holds the lock, skipping" >> "$LOGS/skipped.log"
