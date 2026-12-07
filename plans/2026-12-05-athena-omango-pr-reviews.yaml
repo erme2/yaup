@@ -1,0 +1,60 @@
+schema_version: 1
+id: 2026-12-05-athena-omango-pr-reviews
+title: "feature: add Omango to Athena's independent PR review scope"
+status: approved
+
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-07T12:08:55Z'
+  approval_commit: null
+  approval_note: >
+    The owner authorized this scope in the 2026-12-07 session: "do what you need to do,
+    Athena has to check all pr for all old repos plus omango". This approves adding Omango
+    to Athena's existing PR review set while keeping the rest of her review behavior unchanged.
+
+context:
+  summary: >
+    The owner asked to extend Athena's scheduled independent PR review to erme2/omango.
+    Athena currently polls an explicit repository list that omits Omango. The local
+    checkout exists at repos/omango, but Omango is not in config/repositories.yaml. Add it
+    only to Athena's independent PR review list; do not register it for Yaup implementation
+    workflows or change Athena's existing review behavior.
+
+scope:
+  included:
+    - Add erme2/omango to Athena's scheduled PR discovery list and use the local repos/omango checkout for isolated review worktrees.
+    - Add Omango review instructions to read its AGENTS.md, PLAN.txt and README.md, inspect the PR's CI, and run Swift validation only when useful and available; do not run the Docker S3 integration script during unattended reviews.
+    - Document that Athena's configured review list may include Omango and grants only the existing review and review-posting actions for that repository.
+  excluded:
+    - Adding Omango to config/repositories.yaml or expanding Yaup's implementation, ticket or Apollo merge scope.
+    - Changing Athena's Codex schedule, credentials, runner behavior or live installed prompt.
+    - Changing Athena's approval criteria or review policy for any agent.
+    - Reviewing or posting to any Omango PR as part of this workflow-source change.
+  files:
+    - agents/athena/prompt.md
+    - agents/README.md
+    - docs/agent-workflow-autonomy.md
+
+acceptance_criteria:
+  - Athena's open-PR discovery includes erme2/omango and documents the isolated worktree source at repos/omango.
+  - Omango reviews read the repository's root guidance and follow the existing IR workflow, with Swift validation bounded by environment availability.
+  - Athena's existing review and approval behavior remains unchanged.
+  - The autonomy documentation grants Athena only review and review-posting actions for explicitly listed repositories; Omango remains outside the Yaup registry and implementation scope.
+  - The schedule, live installation, and existing owner changes in agents/dioniso/prompt.md and agents/efesto/prompt.md remain untouched.
+
+verification_plan:
+  - Inspect the changed prompt, README and autonomy text to confirm the Omango scope and review-only boundary are consistent.
+  - Confirm the Athena repository list and gh discovery command both include erme2/omango.
+  - Run git diff --check and inspect the final diff for scope and owner-worktree changes.
+
+risks:
+  - Omango is not in the Yaup repository registry; the exception must remain limited to Athena PR inspection and review posting.
+  - A changed source prompt is not active on the scheduled machine until agents/install.sh athena is run after the source change is merged.
+
+completion:
+  changes: []
+  validation: []
+  deviations: []
+  next_steps:
+    - After this source change is reviewed and merged, install the updated Athena prompt on the scheduled machine.
