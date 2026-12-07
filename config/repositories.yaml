@@ -27,3 +27,6 @@ repositories:
   - name: sweegly-data
     path: /Volumes/code/yaup/repos/sweegly-data
     remote: 'git@github.com:erme2/sweegly-data.git'
+  - name: omango
+    path: /Volumes/code/yaup/repos/omango
+    remote: 'git@github.com:erme2/omango.git'

@@ -4,8 +4,8 @@ The Claude agents that run unattended on the owner's Mac, kept here so they can 
 
 | Agent | Role | Schedule (local time) | Folder |
 |---|---|---|---|
-| Efesto | Backend developer: REST API, database, data structures. Takes the next backend ticket in Next in line (pane, sweegly-data, deploy) and runs `just do` | every hour at :00 | `agents/efesto` |
-| Dioniso | Frontend and design developer: UI, components, `.figcraft` design files. Takes the next frontend ticket in Next in line (Latte, sweegly, sweegly-home) and runs `just do` | every hour at :30 | `agents/dioniso` |
+| Efesto | Backend developer: REST API, database, data structures. Takes the next backend ticket in Next in line (pane, sweegly-data, deploy), then from the Omango board (project 17, `role: backend` only), and runs `just do` | every hour at :00 | `agents/efesto` |
+| Dioniso | Frontend and design developer: UI, components, `.figcraft` design files. Takes the next frontend ticket, Omango board (project 17, `website/` only) first, then Sweegly's Next in line (Latte, sweegly, sweegly-home), and runs `just do` | every hour at :30 | `agents/dioniso` |
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | every hour at :50 | `agents/ermes` |
 | Crono | Morning digest: sends the w-next snapshot and the blockers that need the owner, with a prompt for each | every day at 07:00 | `agents/crono` |
