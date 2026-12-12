@@ -1,17 +1,19 @@
 schema_version: 1
 id: 2026-12-05-athena-omango-pr-reviews
-title: "feature: add Omango to Athena's independent PR review scope"
+title: "feature: add Omango to Athena's PR review scope, and automate IRA/C-F hand-off"
 status: approved
 
 approval:
   approved: true
   approver: erme2
-  approved_at: '2026-12-07T12:08:55Z'
+  approved_at: '2026-12-12T10:05:00Z'
   approval_commit: null
   approval_note: >
-    The owner authorized this scope in the 2026-12-07 session: "do what you need to do,
-    Athena has to check all pr for all old repos plus omango". This approves adding Omango
-    to Athena's existing PR review set while keeping the rest of her review behavior unchanged.
+    Originally approved on 2026-12-07 for the Athena Omango review scope only ("do what you need
+    to do, Athena has to check all pr for all old repos plus omango"). On 2026-12-12, after an
+    Athena review on PR #81 found that the PR went beyond that plan, the owner picked option 2:
+    update this plan to cover everything in the PR and approve it again. This approval covers the
+    expanded scope below.
 
 context:
   summary: >
@@ -20,37 +22,71 @@ context:
     checkout exists at repos/omango, but Omango is not in config/repositories.yaml. Add it
     only to Athena's independent PR review list; do not register it for Yaup implementation
     workflows or change Athena's existing review behavior.
+    The same PR also automates the review loop. When a developer agent or `just do` opens a PR,
+    Codex runs IRA on it. Findings go to Claude Code as C-F, and a clean review tells the owner on
+    Slack to merge. It also lets parked tickets move on instead of ending the run, moves Ermes to
+    three fixed daily runs, and widens a few agent command permissions.
 
 scope:
   included:
     - Add erme2/omango to Athena's scheduled PR discovery list and use the local repos/omango checkout for isolated review worktrees.
     - Add Omango review instructions to read its AGENTS.md, PLAN.txt and README.md, inspect the PR's CI, and run Swift validation only when useful and available; do not run the Docker S3 integration script during unattended reviews.
     - Document that Athena's configured review list may include Omango and grants only the existing review and review-posting actions for that repository.
+    - "IRA skill (skills/ira): independent review that approves only when there are no actionable findings, and ends with FINDINGS:/CLEAN: result lines."
+    - "agents/lib/ira.sh: runs Codex IRA on one PR in the background, capped at 3 automatic rounds per PR (then a Slack DM to the owner), and hands the result to ira_followup.sh."
+    - "agents/lib/ira_followup.sh: sends FINDINGS to a headless Claude C-F run in a worktree under worktrees/c-f/ (fast-forward pushes only, no merge, no review actions), and a CLEAN result to a Slack DM to the owner. Marks each result handled only when the hand-off succeeds, so a failed hand-off is retried."
+    - "Start IRA after a PR is opened or updated: the Efesto and Dioniso runners, just-do step 15, and C-F step 8."
+    - "Efesto and Dioniso park a blocked ticket (status: blocked + agent: needs input, branch and worktree kept) and move on to the next ticket in the same run, at most one implemented ticket per run."
+    - "Ermes runs at 08:00, 12:00 and 18:00 (crontab line installed), and reads its own GitHub token from the keychain."
+    - "Wider command allowlists: Efesto may run data/tests/* and scripts/*; Dioniso may run figcraft-cli."
+    - "skills/install-external.sh: installs third-party skills pinned to a reviewed commit into vendor/skills and links them for Claude Code and Codex."
   excluded:
     - Adding Omango to config/repositories.yaml or expanding Yaup's implementation, ticket or Apollo merge scope.
     - Changing Athena's Codex schedule, credentials, runner behavior or live installed prompt.
-    - Changing Athena's approval criteria or review policy for any agent.
+    - Changing Athena's approval criteria. IRA approval applies only to IRA runs that a person, just-do, C-F or a developer-agent runner starts.
+    - Auto-merging. A clean IRA only notifies the owner, who merges by hand.
     - Reviewing or posting to any Omango PR as part of this workflow-source change.
   files:
     - agents/athena/prompt.md
     - agents/README.md
     - docs/agent-workflow-autonomy.md
+    - agents/lib/ira.sh
+    - agents/lib/ira_followup.sh
+    - agents/efesto/run.sh
+    - agents/efesto/prompt.md
+    - agents/dioniso/run.sh
+    - agents/dioniso/prompt.md
+    - agents/ermes/run.sh
+    - agents/ermes/prompt.md
+    - agents/ermes/crontab.line
+    - skills/ira/SKILL.md
+    - skills/ira/agents/openai.yaml
+    - skills/c-f/SKILL.md
+    - skills/just-do/SKILL.md
+    - skills/install-external.sh
 
 acceptance_criteria:
   - Athena's open-PR discovery includes erme2/omango and documents the isolated worktree source at repos/omango.
   - Omango reviews read the repository's root guidance and follow the existing IR workflow, with Swift validation bounded by environment availability.
   - Athena's existing review and approval behavior remains unchanged.
   - The autonomy documentation grants Athena only review and review-posting actions for explicitly listed repositories; Omango remains outside the Yaup registry and implementation scope.
-  - The schedule, live installation, and existing owner changes in agents/dioniso/prompt.md and agents/efesto/prompt.md remain untouched.
+  - Athena's schedule and live installation remain untouched.
+  - An IRA started by just-do, C-F or a developer runner posts its review, and its FINDINGS/CLEAN result is handed off once. A failed C-F hand-off is not marked handled.
+  - IRA stops after 3 automatic rounds on the same PR and tells the owner. Nothing in the loop merges, force-pushes or submits review actions from Claude.
+  - Parked tickets keep their branch and worktree, get the blocked labels and column, and the run moves on.
 
 verification_plan:
   - Inspect the changed prompt, README and autonomy text to confirm the Omango scope and review-only boundary are consistent.
   - Confirm the Athena repository list and gh discovery command both include erme2/omango.
   - Run git diff --check and inspect the final diff for scope and owner-worktree changes.
+  - Run bash -n on every changed shell script.
+  - Exercise ira_followup.sh with stubbed claude and gh, and check that a failed run leaves handled empty and a successful run records the link.
 
 risks:
   - Omango is not in the Yaup repository registry; the exception must remain limited to Athena PR inspection and review posting.
   - A changed source prompt is not active on the scheduled machine until agents/install.sh athena is run after the source change is merged.
+  - The IRA/C-F loop runs Claude and Codex unattended with push rights on PR branches. The round cap, the per-PR lock and fast-forward-only pushes limit the blast radius.
+  - Runner and Ermes changes only take effect after agents/install.sh is run for those agents.
 
 completion:
   changes: []
