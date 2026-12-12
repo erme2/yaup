@@ -1,0 +1,6 @@
+query {
+  repository(owner: "erme2", name: "Pane") {
+    a: pullRequest(number: 263) { reviewThreads(first: 50) { nodes { isResolved } } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }
+    b: pullRequest(number: 264) { reviewThreads(first: 50) { nodes { isResolved } } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }
+  }
+}

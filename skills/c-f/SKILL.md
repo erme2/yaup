@@ -43,6 +43,13 @@ If the comments are on different pull requests, handle each PR separately and re
    - **Not valid**: say why, with the evidence.
    - Post the reply as a reply to the review comment when GitHub supports it; otherwise post a PR comment that quotes or links the original comment.
 7. Report the result to the user: a table of comments with outcome, commit SHA, checks run, and any decisions still needed.
+8. Last step, only when you pushed at least one fix: hand the updated PR to Codex for a new independent review (IRA), in the background:
+
+   ```sh
+   nohup /Volumes/code/yaup/agents/lib/ira.sh <pr-link> > /dev/null 2>&1 < /dev/null &
+   ```
+
+   Codex reviews the new head and posts its result on the PR. New findings come back as another C-F, and a clean review sends the owner a Slack DM to merge. `ira.sh` stops after 3 automatic rounds on the same PR and hands the PR to the owner. Say in the report that IRA was started (logs in `~/.yaup/ira/`). Skip this step when nothing was pushed, or when you were started by `agents/lib/ira_followup.sh` (it starts IRA itself).
 
 ## Stopping Conditions
 
@@ -63,6 +70,7 @@ When stopping, still reply on the PR for the comments that were not fixed, so th
 - Fixup commits and pushes to the existing PR branch for the fixed comments.
 - Replies on the pull request's comments, and PR comments explaining deferred or invalid comments.
 - Reading the PR, its comments, checks and linked issues.
+- Starting a Codex IRA review of the PR after pushing fixes (step 8).
 
 `C-F` does not authorize:
 

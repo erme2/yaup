@@ -6,6 +6,8 @@ This policy is tool-neutral. Agents may use the GitHub CLI, GitHub MCP tools, or
 
 Autonomy applies only to repositories registered with this Yaup installation unless the human explicitly extends scope for a specific task.
 
+The human has explicitly extended Athena's independent PR review scope to `erme2/omango`. This is review-only: Omango remains outside `config/repositories.yaml`, Yaup implementation workflows, and Apollo's merge/fix scope. Athena may inspect Omango PRs and post the non-blocking review comments specified in `agents/athena/prompt.md`; this does not authorize implementation, ticket work, approval, or merge actions there.
+
 ## Always Allowed After Shortcut Invocation
 
 After a human invokes `jump on`, `R4R`, `IR`, `L8P`, or `C-F` for a Yaup ticket or pull request, agents may inspect related GitHub and Git state without asking again:
@@ -69,6 +71,8 @@ After a human invokes `jump on`, `R4R`, `IR`, `L8P`, or `C-F` for a Yaup ticket 
 - Post the review result to the pull request, including a clean "no findings" result.
 
 `IR` does not authorize implementing fixes, PR approvals, merging, force pushing, branch deletion, issue closure, or marking project items done. If GitHub blocks a formal review action, post the same result as a comment.
+
+For Athena only, the explicitly configured PR review list includes `erme2/omango`, using `repos/omango` as the source for isolated review worktrees. This extension grants only the inspection and review-posting actions above; it does not register Omango or extend any implementation, ticket, or Apollo workflow.
 
 ## `L8P`
 
