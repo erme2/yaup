@@ -62,9 +62,15 @@ You run unattended, started by Codex's IRA review. Follow skills/c-f/SKILL.md wi
         "Bash(git -C * checkout:*)" "Bash(git -C * switch:*)" "Bash(git -C * stash:*)" "Bash(git -C * reset:*)" \
         "Bash(git -C * clean:*)" "Bash(git -C * restore:*)" "Bash(git -C * pull:*)" "Bash(git -C * rebase:*)" \
         "Bash(git -C * push --force:*)" "Bash(gh pr merge:*)" "Bash(gh pr review:*)"
-    echo "$(date) C-F finished on $pr (exit $?)"
   )
-  for l in $links; do echo "FINDINGS $l" >> "$HANDLED"; done
+  cf_status=$?
+  echo "$(date) C-F finished on $pr (exit $cf_status)"
+  # Mark the links handled only when the run succeeded; a failed run leaves them for the next hand-off to retry.
+  if [ "$cf_status" -eq 0 ]; then
+    for l in $links; do echo "FINDINGS $l" >> "$HANDLED"; done
+  else
+    echo "$(date) C-F failed on $pr, links left unhandled for retry: $links"
+  fi
   rmdir "$lock"
   # C-F's last step: when it pushed new code, Codex reviews the updated PR (ira.sh caps the rounds).
   head_after=$(gh pr view "$pr" --json headRefOid -q .headRefOid 2>/dev/null)
