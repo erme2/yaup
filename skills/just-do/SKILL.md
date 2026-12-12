@@ -32,6 +32,13 @@ Part 2, `R4R`:
 12. Open the pull request against `main` and link the issue (`Closes #<n>`). The body has the summary, validation results, risks and follow-ups, and ends with the attribution line required for pull requests.
 13. Move the project item to `In review`.
 14. Check the CI status for the PR and report it.
+15. Hand the PR to Codex for an independent review (IRA), in the background so it doesn't hold up the report:
+
+    ```sh
+    nohup /Volumes/code/yaup/agents/lib/ira.sh <pr-link> > /dev/null 2>&1 < /dev/null &
+    ```
+
+    Codex reviews the PR and posts its findings or approval on it. Then `ira.sh` hands off: findings go to Claude Code as `C-F <comment-links>`, and a clean review sends the owner a Slack DM with the PR link to merge by hand. Don't wait for it; report that IRA was started (logs in `~/.yaup/ira/`). Skip this step when running as Efesto or Dioniso: their runner starts IRA itself after the run.
 
 ## Stop Instead Of Publishing
 
@@ -65,5 +72,5 @@ Report back with:
 
 - The issue, branch, commit SHA and PR link.
 - Project status after the run.
-- Validation commands and outcomes, and CI status.
+- Validation commands and outcomes, CI status, and whether the IRA review was started (with its log path).
 - Anything left for the human: review, open decisions, or follow-up tickets.

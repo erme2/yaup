@@ -1,0 +1,41 @@
+#!/bin/bash
+# Runs a Codex IRA review on one pull request, then hands the result off (see ira_followup.sh).
+# Usage: agents/lib/ira.sh <pr-url>
+# Started in the background by the Efesto and Dioniso runners and by the just-do skill. Logs in ~/.yaup/ira/.
+set -u
+pr="${1:?usage: ira.sh <pr-url>}"
+LIB="$(cd "$(dirname "$0")" && pwd)"
+WORKSPACE="$(cd "$LIB/../.." && pwd)"
+LOGS="$HOME/.yaup/ira"
+mkdir -p "$LOGS"
+export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+log="$LOGS/$(date +%Y-%m-%d_%H%M%S)-$(printf '%s' "$pr" | sed 's#https://github.com/##; s#[^A-Za-z0-9]#-#g').log"
+
+command -v codex >/dev/null 2>&1 || { echo "$(date) codex not found, IRA skipped for $pr" >> "$log"; exit 1; }
+if ! GH_TOKEN="$(/usr/bin/security find-generic-password -a sweegly -s codex-ermes-gh-token -w 2>/dev/null)" || [ -z "$GH_TOKEN" ]; then
+  echo "$(date) GitHub token unavailable from Keychain, IRA skipped for $pr" >> "$log"
+  exit 1
+fi
+export GH_TOKEN
+
+# At most MAX_ROUNDS automatic reviews per PR, so IRA and C-F can't loop on each other forever.
+MAX_ROUNDS="${IRA_MAX_ROUNDS:-3}"
+key=$(printf '%s' "$pr" | sed 's#https://github.com/##; s#[^A-Za-z0-9]#-#g')
+rounds_file="$LOGS/rounds-$key"
+rounds=$(cat "$rounds_file" 2>/dev/null || echo 0)
+if [ "$rounds" -ge "$MAX_ROUNDS" ]; then
+  echo "$(date) $pr already had $rounds automatic IRA rounds, stopping and telling the owner" >> "$log"
+  printf ':mag: IRA and C-F went %s rounds on %s and it still has findings. Over to you.\n' "$rounds" "$pr" | python3 "$LIB/slack_post.py" dm >> "$log" 2>&1
+  exit 0
+fi
+echo $((rounds + 1)) > "$rounds_file"
+echo "$(date) IRA round $((rounds + 1)) on $pr" >> "$log"
+codex exec -C "$WORKSPACE" -s workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' --skip-git-repo-check \
+  -o "$log.last" "IRA $pr" >> "$log" 2>&1 < /dev/null
+status=$?
+echo "$(date) IRA finished (exit $status)" >> "$log"
+
+# The hand-off runs here, outside Codex's sandbox: Claude and the Slack helper need files outside the workspace.
+[ -s "$log.last" ] && "$LIB/ira_followup.sh" "$log.last" >> "$log" 2>&1
+exit "$status"

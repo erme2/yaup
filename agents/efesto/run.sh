@@ -100,13 +100,13 @@ cd "$WORKSPACE" || exit 1
 
 ALLOWED=(
   Read Edit Write Glob Grep
-  "Bash(git:*)" "Bash(gh:*)" "Bash(php:*)" "Bash(composer:*)" "Bash(vendor/bin/*)" "Bash(./bash/*)"
+  "Bash(git:*)" "Bash(gh:*)" "Bash(php:*)" "Bash(composer:*)" "Bash(vendor/bin/*)" "Bash(./bash/*)" "Bash(./data/tests/*)" "Bash(data/tests/*)"
   "Bash(npm:*)" "Bash(npx:*)" "Bash(swift:*)" "Bash(bash -n:*)" "Bash(shellcheck:*)" "Bash(node:*)" "Bash(python3:*)" "Bash(docker:*)" "Bash(bin/yaup:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)"
   "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(jq:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)"
   "Bash(touch:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(test:*)" "Bash(cd:*)" "Bash(pwd)" "Bash(date:*)"
   "Bash(export:*)" "Bash(sleep:*)"
-  "Bash(dbmate:*)" "Bash(bin/migrate:*)" "Bash(tests/*)" "Bash(bash tests/*)"
+  "Bash(dbmate:*)" "Bash(bin/migrate:*)" "Bash(tests/*)" "Bash(bash tests/*)" "Bash(scripts/*)" "Bash(./scripts/*)" "Bash(bash scripts/*)"
   "mcp__claude_ai_Slack__slack_send_message"
 )
 
@@ -132,6 +132,16 @@ status=$?
 report=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("result",""))' "$log.json" 2>/dev/null)
 printf '%s\n' "$report" >> "$log"
 first=$(printf '%s\n' "$report" | head -1 | cut -c1-200)
+
+# Independent review: when the run opened or updated a PR, hand it to Codex (IRA) in the background,
+# so the review starts now instead of at Athena's next pass. ira.sh then hands findings to Claude (C-F)
+# or tells the owner the PR is ready to merge. Detached, so this run's lock is released.
+pr_link=$(printf '%s\n' "$first" | sed -n 's#^PR:[[:space:]]*\(https://github.com/[^[:space:]]*/pull/[0-9]*\).*#\1#p')
+if [ -n "$pr_link" ]; then
+  echo "$(date) starting Codex IRA on $pr_link (logs in ~/.yaup/ira)" >> "$log"
+  nohup "$WORKSPACE/agents/lib/ira.sh" "$pr_link" > /dev/null 2>&1 < /dev/null &
+  disown
+fi
 
 if [ $status -ne 0 ] || [ -z "$first" ]; then
   notify "Run failed" "Exit $status. See $log"
