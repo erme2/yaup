@@ -1,0 +1,3 @@
+interface:
+  display_name: "IRA"
+  short_description: "Review PRs and approve clean changes"

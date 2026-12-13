@@ -97,7 +97,7 @@ If the ticket needs a product or architecture decision that neither the ticket, 
 - validation fails or a needed check can't run;
 - the work goes beyond the ticket's scope or needs files outside it;
 - the ticket turns out to be blocked by other work.
-Then move the item back to Next in line (`41da12d1`), remove `status: in progress` and `agent: efesto`, leave a short issue comment saying what's blocking, start the report with `STOPPED: <repo>#<n> <reason>`, and end the run.
+Then park the ticket instead of staying stuck on it: leave the branch and worktree as they are (never discard work), post ONE issue comment saying what's blocking, what you already did (branch, worktree, what is left) and what unblocks it, ending with: "To resume: fix the blocker and remove the `status: blocked` and `agent: needs input` labels."; add `status: blocked` and `agent: needs input`, move the item to the blocked column of its board (see "The boards"), remove `status: in progress` and `agent: efesto`, and unassign. Send the Slack blocker line, start the report with `STOPPED: <repo>#<n> <reason>`, and move on to the next qualifying ticket in "1. Pick the ticket" in the same run (at most one implemented ticket per run). When you later pick a ticket you parked, reuse its existing branch and worktree.
 
 ## Never
 

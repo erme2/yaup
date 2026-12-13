@@ -1,0 +1,33 @@
+#!/bin/bash
+# Installs third-party skills for both Claude Code and Codex, pinned to a reviewed commit.
+# Usage: skills/install-external.sh
+# Each skill is checked out into vendor/skills/<name> (gitignored, too big to commit) and linked from
+# ~/.claude/skills/<name> and ~/.codex/skills/<name>. To update one, review the new commit, then change its pin.
+set -euo pipefail
+WORKSPACE="$(cd "$(dirname "$0")/.." && pwd)"
+VENDOR="$WORKSPACE/vendor/skills"
+mkdir -p "$VENDOR" "$HOME/.claude/skills" "$HOME/.codex/skills"
+
+# name | repository | commit | folder inside the repository
+SKILLS=(
+  "design-taste-frontend|https://github.com/Leonxlnx/taste-skill.git|952435f63acece7d2fcb4b4d3c1786c1c43603e0|skills/taste-skill"
+)
+
+for entry in "${SKILLS[@]}"; do
+  IFS='|' read -r name repo commit folder <<< "$entry"
+  checkout="$VENDOR/$name.git"
+  if [ ! -d "$checkout/.git" ]; then
+    git clone --quiet --filter=blob:none --no-checkout "$repo" "$checkout"
+  fi
+  git -C "$checkout" fetch --quiet origin "$commit"
+  git -C "$checkout" sparse-checkout set "$folder"
+  git -C "$checkout" checkout --quiet --detach "$commit"
+  target="$checkout/$folder"
+  [ -f "$target/SKILL.md" ] || { echo "no SKILL.md in $target" >&2; exit 1; }
+  for dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+    link="$dir/$name"
+    if [ -e "$link" ] && [ ! -L "$link" ]; then echo "skipped $link: a real folder is there" >&2; continue; fi
+    ln -sfn "$target" "$link"
+  done
+  echo "installed $name at ${commit:0:7}"
+done

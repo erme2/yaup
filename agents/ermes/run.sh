@@ -1,6 +1,6 @@
 #!/bin/bash
-# Ermes, the hourly board agent: unblocks tickets, re-prioritises and refills Next in line on the Sweegly board.
-# Started by its crontab line at :50 past each hour. Logs in ~/.ermes/logs.
+# Ermes, the board agent: unblocks tickets, re-prioritises and refills Next in line on the Sweegly board.
+# Started by its launchd job (local.yaup.ermes) at 08:00, 12:00 and 18:00. Logs in ~/.ermes/logs.
 set -u
 HERE="$HOME/.ermes"
 WORKSPACE="__WORKSPACE__"
@@ -14,6 +14,12 @@ if [ -s "$HOME/.nvm/nvm.sh" ]; then
 fi
 # Claude login under cron: the long-lived token from setup-token, in a 600 file outside the repo.
 if [ -r "$HOME/.config/yaup/claude-token" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$(cat "$HOME/.config/yaup/claude-token")"; fi
+# Ermes uses her own GitHub token from the keychain. launchd runs in the login session, so the keychain is reachable (cron can't reach it).
+if [ -z "${GH_TOKEN:-}" ]; then
+  GH_TOKEN="$(/usr/bin/security find-generic-password -a sweegly -s codex-ermes-gh-token -w 2>/dev/null || true)"
+  if [ -z "$GH_TOKEN" ]; then mkdir -p "$LOGS"; echo "$(date) no Ermes GitHub token in the keychain (codex-ermes-gh-token), skipping" >> "$LOGS/skipped.log"; exit 1; fi
+  export GH_TOKEN
+fi
 mkdir -p "$LOGS"
 stamp=$(date +%Y-%m-%d_%H%M)
 log="$LOGS/$stamp.log"

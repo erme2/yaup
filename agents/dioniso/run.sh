@@ -105,7 +105,7 @@ ALLOWED=(
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)"
   "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(jq:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)"
   "Bash(touch:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(test:*)" "Bash(cd:*)" "Bash(pwd)" "Bash(date:*)"
-  "Bash(export:*)" "Bash(sleep:*)"
+  "Bash(export:*)" "Bash(sleep:*)" "Bash(figcraft-cli:*)"
   "Skill"
   "mcp__claude_ai_Slack__slack_send_message"
   "mcp__claude_ai_Figma__whoami" "mcp__claude_ai_Figma__get_figma_skill" "mcp__claude_ai_Figma__create_session" "mcp__claude_ai_Figma__search_design_system" "mcp__claude_ai_Figma__get_libraries" "mcp__claude_ai_Figma__get_design_context" "mcp__claude_ai_Figma__get_screenshot" "mcp__claude_ai_Figma__get_metadata" "mcp__claude_ai_Figma__get_variable_defs" "mcp__claude_ai_Figma__get_code_connect_map" "mcp__claude_ai_Figma__use_figma" "mcp__claude_ai_Figma__get_comments"
@@ -133,6 +133,16 @@ status=$?
 report=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("result",""))' "$log.json" 2>/dev/null)
 printf '%s\n' "$report" >> "$log"
 first=$(printf '%s\n' "$report" | head -1 | cut -c1-200)
+
+# Independent review: when the run opened or updated a PR, hand it to Codex (IRA) in the background,
+# so the review starts now instead of at Athena's next pass. ira.sh then hands findings to Claude (C-F)
+# or tells the owner the PR is ready to merge. Detached, so this run's lock is released.
+pr_link=$(printf '%s\n' "$first" | sed -n 's#^PR:[[:space:]]*\(https://github.com/[^[:space:]]*/pull/[0-9]*\).*#\1#p')
+if [ -n "$pr_link" ]; then
+  echo "$(date) starting Codex IRA on $pr_link (logs in ~/.yaup/ira)" >> "$log"
+  nohup "$WORKSPACE/agents/lib/ira.sh" "$pr_link" > /dev/null 2>&1 < /dev/null &
+  disown
+fi
 
 if [ $status -ne 0 ] || [ -z "$first" ]; then
   notify "Run failed" "Exit $status. See $log"
