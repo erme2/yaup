@@ -58,6 +58,8 @@ for h, m in itertools.product(hours, minutes):
 
 import os
 user_home = os.path.expanduser('~')
+# AbandonProcessGroup: when run.sh exits, launchd would otherwise kill everything it started, including
+# the background IRA review (agents/lib/ira.sh) that the developer runners hand each new PR to.
 plist = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -76,6 +78,8 @@ plist = f'''<?xml version="1.0" encoding="UTF-8"?>
 \t</dict>
 \t<key>RunAtLoad</key>
 \t<false/>
+\t<key>AbandonProcessGroup</key>
+\t<true/>
 \t<key>StartCalendarInterval</key>
 \t<array>
 {entries}\t</array>
