@@ -76,7 +76,8 @@ You run unattended, started by Codex's IRA review. Follow skills/c-f/SKILL.md wi
   head_after=$(gh pr view "$pr" --json headRefOid -q .headRefOid 2>/dev/null)
   if [ -n "$head_after" ] && [ "$head_after" != "$head_before" ]; then
     echo "$(date) C-F pushed $head_after, starting a new IRA on $pr"
-    nohup "$LIB/ira.sh" "$pr" > /dev/null 2>&1 < /dev/null &
+    # IRA_CHAIN=1: this is the next round of the same loop, so ira.sh keeps counting instead of starting over.
+    IRA_CHAIN=1 nohup "$LIB/ira.sh" "$pr" > /dev/null 2>&1 < /dev/null &
   else
     echo "$(date) C-F pushed nothing on $pr, no new IRA"
   fi

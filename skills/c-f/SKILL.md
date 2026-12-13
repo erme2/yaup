@@ -51,7 +51,7 @@ If the comments are on different pull requests, handle each PR separately and re
 
    `<yaup-root>` is the absolute path of this Yaup checkout: the folder that holds `config/yaup.yaml`, `../..` from a registered checkout under `repos/`. Never hard-code a machine path; `ira.sh` finds the rest of the workspace from its own location.
 
-   Codex reviews the new head and posts its result on the PR. New findings come back as another C-F, and a clean review sends the owner a Slack DM to merge. `ira.sh` stops after 3 automatic rounds on the same PR and hands the PR to the owner. Say in the report that IRA was started (logs in `~/.yaup/ira/`). Skip this step when nothing was pushed, or when you were started by `agents/lib/ira_followup.sh` (it starts IRA itself).
+   Codex reviews the new head and posts its result on the PR. New findings come back as another C-F, and a clean review sends the owner a Slack DM to merge. `ira.sh` stops after 3 rounds of one automatic IRA/C-F loop and hands the PR to the owner; starting IRA from here begins a fresh loop. Say in the report that IRA was started (logs in `~/.yaup/ira/`). Skip this step when nothing was pushed, or when you were started by `agents/lib/ira_followup.sh` (it starts IRA itself).
 
 ## Stopping Conditions
 

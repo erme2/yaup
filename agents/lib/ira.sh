@@ -18,13 +18,15 @@ if ! GH_TOKEN="$(/usr/bin/security find-generic-password -a sweegly -s codex-erm
 fi
 export GH_TOKEN
 
-# At most MAX_ROUNDS automatic reviews per PR, so IRA and C-F can't loop on each other forever.
+# At most MAX_ROUNDS reviews in one automatic IRA/C-F loop, so the two can't loop on each other forever.
+# ira_followup.sh sets IRA_CHAIN=1 when it starts the next round; any other start (an agent's runner,
+# just do, a C-F you asked for) begins a fresh loop and resets the count.
 MAX_ROUNDS="${IRA_MAX_ROUNDS:-3}"
 key=$(printf '%s' "$pr" | sed 's#https://github.com/##; s#[^A-Za-z0-9]#-#g')
 rounds_file="$LOGS/rounds-$key"
-rounds=$(cat "$rounds_file" 2>/dev/null || echo 0)
+if [ "${IRA_CHAIN:-0}" = 1 ]; then rounds=$(cat "$rounds_file" 2>/dev/null || echo 0); else rounds=0; fi
 if [ "$rounds" -ge "$MAX_ROUNDS" ]; then
-  echo "$(date) $pr already had $rounds automatic IRA rounds, stopping and telling the owner" >> "$log"
+  echo "$(date) $pr already had $rounds IRA rounds in this automatic loop, stopping and telling the owner" >> "$log"
   printf ':mag: IRA and C-F went %s rounds on %s and it still has findings. Over to you.\n' "$rounds" "$pr" | python3 "$LIB/slack_post.py" dm >> "$log" 2>&1
   exit 0
 fi
