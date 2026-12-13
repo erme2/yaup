@@ -30,10 +30,17 @@ if [ "$rounds" -ge "$MAX_ROUNDS" ]; then
 fi
 echo $((rounds + 1)) > "$rounds_file"
 echo "$(date) IRA round $((rounds + 1)) on $pr" >> "$log"
-codex exec -C "$WORKSPACE" -s workspace-write \
+# Review-only: Codex can write only in a disposable folder, never in the Yaup workspace or its checkouts.
+# It can still read the workspace, and needs network for gh and git fetch.
+scratch="$(mktemp -d /private/tmp/yaup-ira.XXXXXX)"
+codex exec -C "$scratch" -s workspace-write \
   -c 'sandbox_workspace_write.network_access=true' --skip-git-repo-check \
-  -o "$log.last" "IRA $pr" >> "$log" 2>&1 < /dev/null
+  -o "$log.last" "IRA $pr
+
+The Yaup workspace is $WORKSPACE: read its AGENTS.md and docs/agent-workflow-autonomy.md. It is read-only for you; do not try to write there.
+Your writable folder is $scratch. Check out the PR there, for example: git clone --shared $WORKSPACE/repos/<repo> $scratch/<repo>, then fetch and check out the PR head inside that clone. Never run git worktree add on a checkout under $WORKSPACE." >> "$log" 2>&1 < /dev/null
 status=$?
+rm -rf "$scratch"
 echo "$(date) IRA finished (exit $status)" >> "$log"
 
 # The hand-off runs here, outside Codex's sandbox: Claude and the Slack helper need files outside the workspace.
