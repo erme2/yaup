@@ -35,8 +35,10 @@ Part 2, `R4R`:
 15. Hand the PR to Codex for an independent review (IRA), in the background so it doesn't hold up the report:
 
     ```sh
-    nohup /Volumes/code/yaup/agents/lib/ira.sh <pr-link> > /dev/null 2>&1 < /dev/null &
+    nohup "<yaup-root>/agents/lib/ira.sh" <pr-link> > /dev/null 2>&1 < /dev/null &
     ```
+
+    `<yaup-root>` is the absolute path of this Yaup checkout: the folder that holds `config/yaup.yaml`, `../..` from a registered checkout under `repos/`. Never hard-code a machine path; `ira.sh` finds the rest of the workspace from its own location.
 
     Codex reviews the PR and posts its findings or approval on it. Then `ira.sh` hands off: findings go to Claude Code as `C-F <comment-links>`, and a clean review sends the owner a Slack DM with the PR link to merge by hand. Don't wait for it; report that IRA was started (logs in `~/.yaup/ira/`). Skip this step when running as Efesto or Dioniso: their runner starts IRA itself after the run.
 
