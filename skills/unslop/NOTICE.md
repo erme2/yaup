@@ -10,7 +10,7 @@ This skill is a modified copy of **unslop** by Damir Sokolovsky ([@heydamir](htt
 
 - `SKILL.md`: added the "Yaup rules" section (registered checkout, plan approval before edits, no Git, no package installs, no paid or external calls without approval, scratch files in `/private/tmp/unslop/`).
 - `SKILL.md`: step 4 now puts the audit and direction into the Yaup plan and requires approval; removed the "skip the wait if the user said to just do it" shortcut.
-- `SKILL.md`: step 1 asks for a registered checkout first and writes saved pages to `/private/tmp/unslop/`; screenshots only if Playwright is already installed.
+- `SKILL.md`: step 1 requires the registered checkout and treats live pages and screenshots as read-only audit references saved to `/private/tmp/unslop/`; screenshots only if Playwright is already installed. The upstream fallback of rebuilding and redesigning a page from a live link or screenshot is removed.
 - `SKILL.md`: image generation happens only with the user's approval for that run; added two checklist items for the plan and for approvals.
 - `SKILL.md`: removed the "Story video" section and step 8 (needs ffmpeg and Playwright); the `description` no longer promises generated visuals; added source and adaptation metadata.
 - `references/visuals.md`: the "Generate it" section requires approval of provider, prompt, size and cost, and no longer suggests connecting services.

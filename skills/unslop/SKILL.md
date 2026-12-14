@@ -25,7 +25,7 @@ These win over anything below.
 - Never commit, push, branch or open a PR from this skill. Git stays with the human.
 - Never install packages. If Playwright or a browser is missing, say so, skip the screenshots and judge from the code.
 - Never call an image generation tool or any paid or external service without the user's approval for that run, naming the provider, the prompt, the size and the cost.
-- Scratch files (saved pages, screenshots) go in `/private/tmp/unslop/`, not in the project.
+- Live pages and screenshots are read-only audit references. Saved copies go in `/private/tmp/unslop/`, not in the project, and are never redesigned or delivered.
 
 Vibecoded UI fails in the same predictable ways. Every surface glows, every label has an emoji, spacing is whatever the model typed that day, and the copy shouts. Unslopping fixes the craft and keeps the product. The features, content and order of sections stay. What changes is that every size, color, word and image becomes deliberate.
 
@@ -48,9 +48,9 @@ Which visual styles tend to work, and which fail, is in [references/visuals.md](
 ## Run it
 
 1. **Look at the screen.** Find the files that render it in the registered checkout. If Playwright or a browser is already installed and you can run the app or open the file, take a screenshot, so you judge what people see and not only the code. If not, judge from the code and say so.
-   - Only a link to a live site, no code? Ask which registered checkout it belongs to. If there is none, save the page with `node <skill folder>/scripts/snapshot.mjs <url> /private/tmp/unslop/original.html` (needs Playwright already installed, a read-only fetch of the URL the user gave) and work on a copy of that file. A local HTML file works in place of the URL. Add `--dark` or `--light` to match the theme the user sees. It also saves `original.live.png`, a screenshot of the live page, so render the saved copy and compare the two before you start. The script scrolls through the page first, so lazy-loaded sections and images are captured. Animated backgrounds drawn by scripts do not survive, so describe them in the audit from the live page.
-   - Only a screenshot? Rebuild the screen as one static HTML file first, matching it closely, and treat that as the original.
-   - In both cases the result is a redesigned page in code that the user can hand to whoever owns the real site, so say that in the report. Keep it in `/private/tmp/unslop/` and do not add it to a registered checkout unless the user asks.
+   - Only a link to a live site, no code? Ask which registered checkout it belongs to and stop until you have it. The live page is a read-only reference for the audit, never something to redesign. To look at it, save it with `node <skill folder>/scripts/snapshot.mjs <url> /private/tmp/unslop/original.html` (needs Playwright already installed, a read-only fetch of the URL the user gave). A local HTML file works in place of the URL. Add `--dark` or `--light` to match the theme the user sees. It also saves `original.live.png`, a screenshot of the live page, to compare with the checkout's render. The script scrolls through the page first, so lazy-loaded sections and images are captured. Animated backgrounds drawn by scripts do not survive, so describe them in the audit from the live page.
+   - Only a screenshot? It is an audit reference too. Ask for the registered checkout and do not rebuild the screen as a standalone page.
+   - In both cases edits happen only in the registered checkout, after the plan is approved. Saved pages and screenshots in `/private/tmp/unslop/` are for the audit and are never delivered as the result.
 2. **Audit.** Go through [references/signs.md](references/signs.md) and list every sign you find, one line each with where it lives. If the screen is in Arabic, Persian, Urdu or Hebrew, or should be, read [references/rtl.md](references/rtl.md) first. Its rules win where they differ from the passes. If it is in Korean, Japanese or Chinese, read [references/cjk.md](references/cjk.md) first, the same way.
 3. **Decide how much to change.** Read the audit honestly before planning anything.
    - **Heavy slop**, many signs across color, type, icons and copy. Run the full process below.
