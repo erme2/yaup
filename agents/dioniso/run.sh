@@ -113,6 +113,7 @@ ALLOWED=(
 
 # Never switch, reset or stash in the shared checkouts under repos/: the owner works there.
 DENIED=(
+  "Skill(ponytail-task-to-pr)"
   "Bash(git checkout:*)" "Bash(git switch:*)" "Bash(git stash:*)" "Bash(git reset:*)" "Bash(git clean:*)"
   "Bash(git restore:*)" "Bash(git pull:*)" "Bash(git rebase:*)" "Bash(git branch -D:*)" "Bash(git push --force:*)"
   "Bash(git -C * checkout:*)" "Bash(git -C * switch:*)" "Bash(git -C * stash:*)" "Bash(git -C * reset:*)"

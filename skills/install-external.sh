@@ -11,6 +11,10 @@ mkdir -p "$VENDOR" "$HOME/.claude/skills" "$HOME/.codex/skills"
 # name | repository | commit | folder inside the repository
 SKILLS=(
   "design-taste-frontend|https://github.com/Leonxlnx/taste-skill.git|952435f63acece7d2fcb4b4d3c1786c1c43603e0|skills/taste-skill"
+  "ponytail|https://github.com/DietrichGebert/ponytail.git|c01848810e995f356b91dfcf5d1d24fa8c5dda67|skills/ponytail"
+  "ponytail-audit|https://github.com/DietrichGebert/ponytail.git|c01848810e995f356b91dfcf5d1d24fa8c5dda67|skills/ponytail-audit"
+  "ponytail-review|https://github.com/DietrichGebert/ponytail.git|c01848810e995f356b91dfcf5d1d24fa8c5dda67|skills/ponytail-review"
+  "ponytail-task-to-pr|https://github.com/DietrichGebert/ponytail.git|c01848810e995f356b91dfcf5d1d24fa8c5dda67|skills/ponytail-task-to-pr"
 )
 
 for entry in "${SKILLS[@]}"; do

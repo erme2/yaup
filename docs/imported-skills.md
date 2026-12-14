@@ -16,3 +16,11 @@ Skills copied or vendored from other projects. Each entry gives the original lin
 - Original: https://github.com/Leonxlnx/taste-skill (folder `skills/taste-skill`)
 - Licence: not recorded here yet
 - Where: vendored by `skills/install-external.sh` at a pinned commit, unmodified, not committed to this repository.
+
+## ponytail
+
+- Original: https://github.com/DietrichGebert/ponytail, by Dietrich Gebert
+- Licence: MIT
+- Where: vendored by `skills/install-external.sh` at pinned commit `c01848810e995f356b91dfcf5d1d24fa8c5dda67`, unmodified, not committed to this repository. Installed skills: `ponytail`, `ponytail-audit`, `ponytail-review`, `ponytail-task-to-pr`.
+- Not installed: the hooks and the band UI (they write to `~/.config/ponytail/`).
+- `ponytail-task-to-pr` is a deliberate exception to the human-driven Git rule: it pushes, opens PRs and resolves review threads on GitHub. It is kept for agent-development work. It has `disable-model-invocation: true`, so it runs only when a human types `/ponytail-task-to-pr`, and the unattended Efesto and Dioniso runners deny it (`Skill(ponytail-task-to-pr)`).
