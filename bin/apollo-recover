@@ -8,11 +8,15 @@
 # lock stuck, and a suspended one keeps its lock and no other run can recover in its place.
 #
 # Exit 0: the lock directory is now ours, with this run's pid in it.
+# A lock with no pid is taken over once it is older than NO_PID_GRACE_SECONDS.
 # Exit 1: a live run holds the lock, or another recovery is in progress. Skip this run.
 import fcntl
 import os
 import shutil
 import sys
+import time
+
+NO_PID_GRACE_SECONDS = 60
 
 lock_dir, recovery_file, my_pid = sys.argv[1], sys.argv[2], sys.argv[3]
 
@@ -40,8 +44,12 @@ def main():
         except FileNotFoundError:
             pid = ""
 
-        # An empty pid means a run is still writing it, so treat the lock as held, not stale.
-        if not pid or not owner_is_gone(pid):
+        # No pid yet: the owner is either still between mkdir and writing it (a few milliseconds) or was
+        # killed in that gap. The folder's age tells which; a lock made before pids existed also ends up here.
+        if not pid:
+            if time.time() - os.stat(lock_dir).st_mtime < NO_PID_GRACE_SECONDS:
+                return 1
+        elif not owner_is_gone(pid):
             return 1
 
         shutil.rmtree(lock_dir, ignore_errors=True)

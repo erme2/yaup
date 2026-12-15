@@ -20,6 +20,9 @@ mkdir "$tmp/stale"; echo "$dead" > "$tmp/stale/pid"
 acquire_lock "$tmp/stale"; check "dead owner loses the lock" 0 $?
 check "new owner is us" "$$" "$(cat "$tmp/stale/pid")"
 
-mkdir "$tmp/legacy"
-acquire_lock "$tmp/legacy"; check "lock without a pid counts as held" 1 $?
+mkdir "$tmp/fresh"
+acquire_lock "$tmp/fresh"; check "fresh lock without a pid counts as held" 1 $?
+mkdir "$tmp/torn"; touch -t 200001010000 "$tmp/torn"
+acquire_lock "$tmp/torn"; check "old lock without a pid is taken over" 0 $?
+check "and it now has our pid" "$$" "$(cat "$tmp/torn/pid")"
 exit "$fail"
