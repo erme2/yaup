@@ -19,11 +19,12 @@ stamp=$(date +%Y-%m-%d_%H%M)
 log="$LOGS/$stamp.log"
 
 # One run at a time.
-if ! mkdir "$LOCK" 2>/dev/null; then
+. "$WORKSPACE/agents/lib/lock.sh" 2>/dev/null || { echo "$(date) $WORKSPACE not mounted, skipping" >> "$LOGS/skipped.log"; exit 0; }
+if ! acquire_lock "$LOCK"; then
   echo "$(date) previous run still going, skipping" >> "$LOGS/skipped.log"
   exit 0
 fi
-trap 'rmdir "$LOCK"' EXIT
+trap 'release_lock "$LOCK"' EXIT
 
 if [ ! -d "$WORKSPACE" ]; then
   echo "$(date) $WORKSPACE not mounted, skipping" >> "$LOGS/skipped.log"

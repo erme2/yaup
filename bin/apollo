@@ -14,17 +14,10 @@ mkdir -p "$ROOT/logs"
 
 stamp() { date '+%Y-%m-%d %H:%M:%S'; }
 
-# Take the lock with mkdir, which is atomic. If the lock is held, bin/apollo-recover takes it over only
-# when its owner is gone, under an flock that the kernel releases if the recovering process dies.
-acquire_lock() {
-    if mkdir "$LOCK" 2>/dev/null; then
-        echo "$$" > "$LOCK/pid"
-        return 0
-    fi
-    python3 -I "$ROOT/bin/apollo-recover" "$LOCK" "$ROOT/logs/apollo.recover" "$$"
-}
+WORKSPACE="$ROOT"
+. "$ROOT/agents/lib/lock.sh"
 
-if ! acquire_lock; then
+if ! acquire_lock "$LOCK"; then
     echo "$(stamp) skipped: previous run still running" >> "$LOG"
     exit 0
 fi
@@ -33,10 +26,10 @@ fi
 # Remove only the locks this run created, so a skipped run never deletes an agent's lock.
 DEV_LOCKS="$HOME/.efesto/run.lock $HOME/.dioniso/run.lock"
 OWNED=""
-trap 'rm -rf "$LOCK"; for l in $OWNED; do rm -rf "$l"; done' EXIT INT TERM
+trap 'release_lock "$LOCK"; for l in $OWNED; do release_lock "$l"; done' EXIT INT TERM
 for l in $DEV_LOCKS; do
     mkdir -p "$(dirname "$l")"
-    if ! mkdir "$l" 2>/dev/null; then
+    if ! acquire_lock "$l"; then
         echo "$(stamp) skipped: a board agent is using the checkouts ($l)" >> "$LOG"
         exit 0
     fi

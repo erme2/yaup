@@ -110,11 +110,11 @@ rm -rf ~/.ermes                                    # its installed files and log
 
 To run it again, reinstall it with `agents/install.sh ermes`.
 
-If a run is stuck and holds its lock, the next runs of that agent are skipped until it ends. Only remove a lock if you're sure no run is active:
+A lock holds the pid of the run that owns it. After a crash, kill or reboot the next run sees the pid is gone and takes the lock over (`agents/lib/lock.sh`), so nothing needs cleaning up. A lock that still has a live pid belongs to a run that is going. A lock made before this change has no pid and counts as held: remove it once, after checking nothing is running:
 
 ```sh
 ps aux | grep -E "claude|run.sh" | grep -v grep   # check nothing is running
-rmdir ~/.ermes/run.lock                           # likewise ~/.<name>/run.lock for every agent
+rm -rf ~/.ermes/run.lock                          # likewise ~/.<name>/run.lock for every agent
 ```
 
 ## Logs

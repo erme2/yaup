@@ -1,0 +1,94 @@
+schema_version: 1
+id: 2026-12-15-ponytail-audit-fixes
+title: "bugfix: fix the findings of the 2026-12-15 ponytail audit, one ticket per day"
+status: in_progress
+
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-15T11:00:00Z'
+  approval_commit: null
+  approval_note: >
+    The owner asked for a ticket per audit finding and a day-by-day plan ("this is not something we can
+    do today"), then said "Start the plan". Work is one ticket at a time with `jump on`, a human R4R,
+    IR before merge. The owner chooses the day each ticket starts.
+
+context:
+  summary: >
+    /ponytail-audit on the Yaup repo (excluding repos/, worktrees/, vendor/) found 11 things to fix.
+    Each one is a GitHub issue in erme2/yaup with label `role: none`, so the agents never pick them.
+    This file is the plan to follow from any computer. Update the Status lines below as tickets move.
+    Not checked by the audit: GitGuardrailRunner, InstructionsSyncCommand, PlanPreview, RuleResolver,
+    the agent adapters and prompts, docs, playbooks, skills/unslop, the scope of the Codex GitHub token.
+
+scope:
+  included:
+    - "#85 bugfix: agent locks survive a crash and block every agent (priority 1-high)"
+    - "#86 bugfix: a string validation category passes without running (priority 1-high)"
+    - "#87 bugfix: a bad exemption date crashes yaup validate (priority 2-medium)"
+    - "#88 bugfix: stale-branch cleanup can delete a fresh branch (priority 2-medium)"
+    - "#89 feature: share one runner library between the agents (priority 2-medium)"
+    - "#90 feature: tighten and document the agent deny lists (priority 2-medium)"
+    - "#92 feature: add shell tests for the git guard and apollo-recover, run them in CI (priority 2-medium)"
+    - "#91 feature: say validate only runs on trusted checkouts (priority 3-low)"
+    - "#93 feature: delete the dead branch in TicketReference (priority 3-low)"
+    - "#94 bugfix: slack_post.py breaks on quoted values in agents.env (priority 3-low)"
+    - "#95 feature: move composer audit out of the PR checks (priority 3-low)"
+  excluded:
+    - Anything the audit did not check (see context).
+    - Merging, closing issues or force-pushing without the owner.
+  files:
+    - src/Validation/ValidationRunner.php
+    - src/Ticket/TicketReference.php
+    - agents/lib/lock.sh
+    - agents/lib/runner.sh
+    - agents/lib/git-shim.sh
+    - agents/lib/ira_followup.sh
+    - agents/lib/slack_post.py
+    - agents/efesto/run.sh
+    - agents/dioniso/run.sh
+    - agents/zeus/run.sh
+    - agents/ermes/run.sh
+    - agents/crono/run.sh
+    - agents/athena/run.sh
+    - bin/apollo
+    - tests/Validation/ValidationRunnerTest.php
+    - tests/shell/lock-test.sh
+    - .github/workflows/ci.yml
+    - .github/workflows/cleanup-stale-refs.yml
+    - docs/agent-workflow-autonomy.md
+    - docs/agents-install-and-run.md
+    - docs/adr/0003-human-git-boundary.md
+
+implementation_steps:
+  - "Day 1, #86 and #87 in one PR: in ValidationRunner record `failed` for any non-mapping category, catch the bad exemption date, add a test for each. Status: todo."
+  - "Day 2, #89: extract agents/lib/runner.sh and agents/lib/git-shim.sh from the Efesto and Dioniso runners, keep behaviour identical, check every agent with AGENTS_DRY_RUN=1 agents/install.sh all. Pause the agents while the runner scripts change. Status: todo."
+  - "Day 3, #85: pid in every lock, takeover through bin/apollo-recover, also for the C-F lock. Done locally on branch bugfix/85-agent-lock-crash-recovery (agents/lib/lock.sh, tests/shell/lock-test.sh), waiting for R4R. Status: in progress."
+  - "Day 4, #92: shell tests for the git shim (refuses checkout/reset/clean under repos/, also via -C, --git-dir and an alias, allows them in a worktree) and for apollo-recover, run from CI with `bash tests/shell/*.sh`. Needs #89 first. Status: todo."
+  - "Day 5, #90: add `git push -f`, `--force-with-lease` and `+ref` push forms to the deny lists, write the real limits (git shim plus the worktree rule) into docs/agent-workflow-autonomy.md. Status: todo."
+  - "Day 6, #88: skip branches tied to a recently updated PR, add a keep-* default to exclude-branches, test with dry-run: true first. Status: todo."
+  - "Day 7, #93, #94, #95, #91 as four small PRs, then re-run /ponytail-audit on the repo and compare with the 11 findings. Status: todo."
+
+verification_plan:
+  - "composer check on every PHP change (tests, phpstan, format, composer validate)."
+  - "sh tests/shell/lock-test.sh for the lock changes; bash -n on every changed shell script."
+  - "AGENTS_DRY_RUN=1 agents/install.sh all after any change to a runner or to agents/install.sh."
+  - "Cleanup workflow: run it with dry-run: true and read the list before any real run."
+  - "After day 7: /ponytail-audit again; every finding is fixed or has a ticket."
+
+risks:
+  - "Runner scripts are installed into ~/.<name>/ and run unattended: a half-edited script breaks a live agent. Pause or wait for an idle slot on days 2, 3 and 5, and reinstall with agents/install.sh after merging."
+  - "Locks made before #85 have no pid and count as held: remove each ~/.<name>/run.lock once by hand after checking nothing is running."
+  - "#89 is a large refactor of live runners: keep it behaviour-neutral and review it alone."
+  - "The Codex GitHub token scope was not checked."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations:
+    - "#85 was started before #89 (the plan had #89 first): the lock helper is a small separate file, #89 will move it."
+  unresolved_risks: []
+  next_steps:
+    - "R4R for #85, then Day 1."
