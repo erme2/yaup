@@ -12,3 +12,4 @@
 /.apollo.lock/
 
 worktrees/
+/.apollo.lock.recover

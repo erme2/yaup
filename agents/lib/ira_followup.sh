@@ -11,6 +11,7 @@ LIB="$(cd "$(dirname "$0")" && pwd)"
 WORKSPACE="$(cd "$LIB/../.." && pwd)"
 STATE="$HOME/.yaup/ira"
 HANDLED="$STATE/handled"
+. "$LIB/lock.sh"
 mkdir -p "$STATE"
 touch "$HANDLED"
 export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
@@ -41,7 +42,7 @@ for pr in $prs; do
   links=$(printf '%s' "$new_lines" | awk -v p="$pr" '$1=="FINDINGS" && index($2, p)==1 {print $2}' | tr '\n' ' ')
   repo=$(printf '%s' "$pr" | cut -d/ -f5); n=$(printf '%s' "$pr" | cut -d/ -f7)
   lock="$STATE/cf-$repo-$n.lock"
-  if ! mkdir "$lock" 2>/dev/null; then echo "$(date) C-F already running on $pr, skipped"; continue; fi
+  if ! acquire_lock "$lock"; then echo "$(date) C-F already running on $pr, skipped"; continue; fi
   if [ -r "$HOME/.config/yaup/claude-token" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$(cat "$HOME/.config/yaup/claude-token")"; fi
   echo "$(date) C-F on $pr: $links"
   head_before=$(gh pr view "$pr" --json headRefOid -q .headRefOid 2>/dev/null)
@@ -71,7 +72,7 @@ You run unattended, started by Codex's IRA review. Follow skills/c-f/SKILL.md wi
   else
     echo "$(date) C-F failed on $pr, links left unhandled for retry: $links"
   fi
-  rmdir "$lock"
+  release_lock "$lock"
   # C-F's last step: when it pushed new code, Codex reviews the updated PR (ira.sh caps the rounds).
   head_after=$(gh pr view "$pr" --json headRefOid -q .headRefOid 2>/dev/null)
   if [ -n "$head_after" ] && [ "$head_after" != "$head_before" ]; then
