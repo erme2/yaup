@@ -1,6 +1,6 @@
 #!/bin/bash
 # Athena, the independent PR reviewer: runs headless Codex (codex exec) in the Yaup workspace every 20 minutes from 09:00 through 21:00 local time.
-# Started by the user's crontab. Logs in ~/.athena/logs. Reviews open pull requests and posts findings; never fixes.
+# Started by its launchd job (local.yaup.athena). Logs in ~/.athena/logs. Reviews open pull requests and posts findings; never fixes.
 set -u
 HERE="$HOME/.athena"
 WORKSPACE="__WORKSPACE__"
