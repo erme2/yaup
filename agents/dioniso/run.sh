@@ -86,10 +86,10 @@ log="$LOGS/$stamp.log"
 
 notify() { /usr/bin/osascript -e "display notification \"${2//\"/\'}\" with title \"Dioniso\" subtitle \"${1//\"/\'}\"" >/dev/null 2>&1 || true; }
 
-# One Dioniso run at a time: a long ticket can take more than an hour. Apollo also takes this lock while it switches branches.
+# One Dioniso run at a time: a long ticket can take more than an hour.
 . "$WORKSPACE/agents/lib/lock.sh" 2>/dev/null || { echo "$(date) $WORKSPACE not mounted, skipping" >> "$LOGS/skipped.log"; exit 0; }
 if ! acquire_lock "$LOCK"; then
-  echo "$(date) previous run (or Apollo) still holds the lock, skipping" >> "$LOGS/skipped.log"
+  echo "$(date) previous run still holds the lock, skipping" >> "$LOGS/skipped.log"
   exit 0
 fi
 trap 'release_lock "$LOCK"' EXIT

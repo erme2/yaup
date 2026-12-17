@@ -69,7 +69,7 @@ For each such pull request, one at a time, oldest first, at most 2 per run:
 4. Run the repository's validation (for Latte `npm test`, `npm run lint`, `npm run build`; for sweegly and sweegly-home the scripts in their `package.json`; for omango the scripts in `website/package.json` plus `swift build` at the repo root). Fix only what the merge broke.
 5. Commit the merge with the title `chore: merge main into <branch>`, push the branch, and leave a one-line comment on the PR: `Dioniso: merged main into this branch to resolve conflicts in <files>; validation passes.` Don't touch the PR's labels, reviews or threads.
 
-Stop on a PR, and report `STOPPED: <repo>#<n> <reason>`, when the conflict changes what the PR does, validation fails after the merge for a reason that isn't clearly the merge's fault, the tree is dirty, or the conflict is in a file you don't understand. Leave the branch as it was (`git merge --abort`) and comment on the PR with the files in conflict. Never discard local changes. Never merge, approve or close the PR; Apollo merges.
+Stop on a PR, and report `STOPPED: <repo>#<n> <reason>`, when the conflict changes what the PR does, validation fails after the merge for a reason that isn't clearly the merge's fault, the tree is dirty, or the conflict is in a file you don't understand. Leave the branch as it was (`git merge --abort`) and comment on the PR with the files in conflict. Never discard local changes. Never merge, approve or close the PR; the owner merges.
 
 Conflict fixes don't count as your ticket: after them, go on to "1. Pick the ticket" in the same run, unless the lock or time is gone. If a conflict fix pushed work, say so in your Slack summary line (`Dioniso fixed conflicts: <repo>#<n>`).
 

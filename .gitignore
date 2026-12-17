@@ -9,7 +9,5 @@
 /dist/
 .DS_Store
 /logs/
-/.apollo.lock/
 
 worktrees/
-/.apollo.lock.recover

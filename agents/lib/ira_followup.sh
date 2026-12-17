@@ -50,7 +50,7 @@ for pr in $prs; do
     cd "$WORKSPACE" || exit 1
     claude -p "C-F $links
 
-You run unattended, started by Codex's IRA review. Follow skills/c-f/SKILL.md with one change: never work in the shared checkout repos/<repo> (the owner works there). Fetch the PR head and work in a worktree at $WORKSPACE/worktrees/c-f/$repo-$n, following the worktree rules in skills/apollo/SKILL.md, and push with git push origin HEAD:<head-branch> (fast-forward only). Sign every PR reply with a last line '— Claude (C-F)'. Skip the C-F step that starts IRA: the script that started you does that. Your final message is a short report." \
+You run unattended, started by Codex's IRA review. Follow skills/c-f/SKILL.md with one change: never work in the shared checkout repos/<repo> (the owner works there). Fetch the PR head and work in a worktree at $WORKSPACE/worktrees/c-f/$repo-$n, and push with git push origin HEAD:<head-branch> (fast-forward only). Sign every PR reply with a last line '— Claude (C-F)'. Skip the C-F step that starts IRA: the script that started you does that. Your final message is a short report." \
       --model claude-sonnet-5-5 --effort medium \
       --allowedTools Read Edit Write Glob Grep \
         "Bash(git:*)" "Bash(gh:*)" "Bash(php:*)" "Bash(composer:*)" "Bash(vendor/bin/*)" "Bash(./bash/*)" "Bash(./scripts/*)" \
