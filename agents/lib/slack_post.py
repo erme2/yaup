@@ -42,6 +42,24 @@ def call(method, token, params):
     return reply
 
 
+def tag_runner(text, runner):
+    """Put "[runner]" right after the message's leading :icon: (or at the very start without one).
+
+    A tag that is already there is left alone; a copy of it elsewhere in the first line is removed first.
+    """
+    if not runner:
+        return text
+    tag = "[" + runner + "]"
+    icon = re.match(r":[a-z0-9_+-]+:[ \t]*", text)
+    head = icon.group(0).strip() + " " if icon else ""
+    rest = text[icon.end():] if icon else text
+    if rest.startswith(tag):
+        return head + rest
+    first, newline, others = rest.partition("\n")
+    first = first.replace(" " + tag, "").replace(tag + " ", "").replace(tag, "")
+    return head + tag + " " + first.lstrip() + newline + others
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ("dm", "channel"):
         raise SystemExit("usage: slack_post.py <dm|channel> < message.txt")
@@ -55,12 +73,7 @@ def main():
     text = sys.stdin.read().strip()
     if not text:
         raise SystemExit("empty message")
-    # The runner (AGENT_RUNNER=Claude or Codex, set by run.sh) is named at the start of every message, after its icon.
-    runner = os.environ.get("AGENT_RUNNER", "").strip()
-    if runner and "[" + runner + "]" not in text.split("\n")[0]:
-        icon = re.match(r":[a-z0-9_+-]+:\s*", text)
-        rest = text[icon.end():] if icon else text
-        text = (icon.group(0).strip() + " " if icon else "") + "[" + runner + "] " + rest
+    text = tag_runner(text, os.environ.get("AGENT_RUNNER", "").strip())
     values = config()
     if sys.argv[1] == "dm":
         opened = call("conversations.open", token, {"users": values["SLACK_OWNER_DM"]})
