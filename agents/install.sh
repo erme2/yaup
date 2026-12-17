@@ -5,8 +5,8 @@
 # Reads the settings from ~/.config/yaup/agents.env (or AGENTS_CONFIG). Keep that file out of the repo.
 # Set AGENTS_DRY_RUN=1 to render the files into AGENTS_OUT (default: a temp folder) without installing.
 #
-# Each agent folder keeps its schedule in crontab.line (minute, hour, then * * *; `*/30` and plain
-# numbers are supported). The installer turns it into a launchd job, local.yaup.<name>. launchd runs
+# Each agent folder keeps its schedule in crontab.line: one or more lines of minute, hour, then * * *
+# (`*/30`, lists like `8,12,18`, ranges like `9-20` and plain numbers are supported; a line starting with # is a comment). The installer turns it into a launchd job, local.yaup.<name>. launchd runs
 # inside your logged-in session, so the jobs can use the keychain logins (gh, Claude, Slack) that cron
 # can't reach. Installing replaces that agent's job and removes its old crontab block, if any.
 set -euo pipefail
@@ -34,27 +34,36 @@ make_plist() {
   python3 -I - "$1" "$2" "$3" "$4" <<'PY'
 import sys, itertools
 name, line_file, home, out = sys.argv[1:5]
-fields = open(line_file).read().split()[:5]
-minute, hour = fields[0], fields[1]
-if fields[2:5] != ['*', '*', '*']:
-    sys.exit(f"{name}: only 'minute hour * * *' schedules are supported")
-
 def expand(field, top):
     if field == '*':
         return [None]
     if field.startswith('*/'):
         return list(range(0, top, int(field[2:])))
-    return [int(x) for x in field.split(',')]
+    values = []
+    for part in field.split(','):
+        if '-' in part:
+            low, high = part.split('-')
+            values += range(int(low), int(high) + 1)
+        else:
+            values.append(int(part))
+    return values
 
-minutes, hours = expand(minute, 60), expand(hour, 24)
 entries = ''
-for h, m in itertools.product(hours, minutes):
-    parts = ''
-    if h is not None:
-        parts += f'\t\t\t<key>Hour</key>\n\t\t\t<integer>{h}</integer>\n'
-    if m is not None:
-        parts += f'\t\t\t<key>Minute</key>\n\t\t\t<integer>{m}</integer>\n'
-    entries += f'\t\t<dict>\n{parts}\t\t</dict>\n'
+for line in open(line_file).read().splitlines():
+    fields = line.split()[:5]
+    if not fields or line.lstrip().startswith('#'):
+        continue
+    if fields[2:5] != ['*', '*', '*']:
+        sys.exit(f"{name}: only 'minute hour * * *' schedules are supported")
+    for h, m in itertools.product(expand(fields[1], 24), expand(fields[0], 60)):
+        parts = ''
+        if h is not None:
+            parts += f'\t\t\t<key>Hour</key>\n\t\t\t<integer>{h}</integer>\n'
+        if m is not None:
+            parts += f'\t\t\t<key>Minute</key>\n\t\t\t<integer>{m}</integer>\n'
+        entries += f'\t\t<dict>\n{parts}\t\t</dict>\n'
+if not entries:
+    sys.exit(f"{name}: no schedule line in crontab.line")
 
 import os
 user_home = os.path.expanduser('~')
@@ -104,14 +113,14 @@ for name in $AGENTS; do
   render "$src/run.sh" "$target_home/run.sh"
   chmod +x "$target_home/run.sh"
   render "$src/crontab.line" "$target_home/crontab.line"
-  # A crontab.line that starts with # means the agent is scheduled elsewhere (Athena, by Codex): copy the files only.
-  if grep -q '^#' "$src/crontab.line"; then
+  # A crontab.line with only comments means the agent is scheduled elsewhere: copy the files only.
+  if ! grep -qvE '^(#|[[:space:]]*$)' "$src/crontab.line"; then
     echo "installed $name files in $target_home (scheduled elsewhere, no launchd job)"
     continue
   fi
   plist="$target_home/local.yaup.$name.plist"
   make_plist "$name" "$target_home/crontab.line" "$target_home" "$plist"
-  if [ "$DRY" = "1" ]; then echo "rendered $name to $target_home ($(head -c 40 "$src/crontab.line" | cut -d' ' -f1-2))"; continue; fi
+  if [ "$DRY" = "1" ]; then echo "rendered $name to $target_home ($(grep -vE '^(#|[[:space:]]*$)' "$src/crontab.line" | head -1 | cut -d' ' -f1-2))"; continue; fi
 
   # Drop this agent's crontab block from the cron setup, if it has one.
   begin="# >>> yaup agent: $name"
@@ -130,5 +139,5 @@ for name in $AGENTS; do
   launchctl bootout "gui/$(id -u)/local.yaup.$name" 2>/dev/null || true
   cp "$plist" "$agent_plist"
   launchctl bootstrap "gui/$(id -u)" "$agent_plist"
-  echo "installed $name as launchd job local.yaup.$name ($(cut -d' ' -f1-5 "$src/crontab.line"))"
+  echo "installed $name as launchd job local.yaup.$name ($(grep -vE '^(#|[[:space:]]*$)' "$src/crontab.line" | head -1 | cut -d' ' -f1-5))"
 done

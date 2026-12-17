@@ -33,18 +33,17 @@ cd "$WORKSPACE" || exit 1
 
 
 STARTED=$(date +%s)
-RUN_NOTE="Run started at epoch $STARTED. End the last Slack message you send in this run with ' (took Xm Ys)', where the time is the output of date +%s minus $STARTED."
+RUN_NOTE="Your working folder is $HERE and the only place you can write to. The Yaup workspace is $WORKSPACE: read it and run its scripts with cd $WORKSPACE (nothing there can be changed). Run started at epoch $STARTED. End the last Slack message you send in this run with ' (took Xm Ys)', where the time is the output of date +%s minus $STARTED."
 PROMPT="$(cat "$HERE/prompt.md")
 
 $RUN_NOTE"
 
-# Workspace-write so the agent can read the workspace; network so gh and the Slack helper can reach their services;
-# its own folder is writable for the sent.log it keeps. Slack goes through agents/lib/slack_post.py (Codex has no Slack connector).
+# The agent's only writable folder is its own ($HERE, for the sent.log it keeps); the Yaup workspace is readable but not writable.
+# Network is on so gh and the Slack helper can reach their services. Slack goes through agents/lib/slack_post.py (Codex has no Slack connector).
 codex exec \
-  -C "$WORKSPACE" \
+  -C "$HERE" \
   -s workspace-write \
   -c 'sandbox_workspace_write.network_access=true' \
-  --add-dir "$HERE" \
   --skip-git-repo-check \
   -o "$log.last" \
   "$PROMPT" > "$log" 2>&1
