@@ -20,18 +20,18 @@ For each one, read the issue and its comments so the prompt is accurate. Ermes a
 
 ## Step 3: the Slack messages to the owner
 
-Send everything to the owner's DM (`dm`) with the helper (see "Sending messages" at the end). Start every message with the icon `:sunrise:`, then a space, then the text.
+Send everything to the owner's DM (`dm`) with the helper (see "Sending messages" at the end). Start every message with the icon `:sunrise:`, then a space, then `[Codex]` (the runner that is running you), then a space, then the text.
 
-1. The digest. The first message is the w-next snapshot as text, with its colored circles and the `#` sections turned into short bold headings, and a first line `:sunrise: Crono morning digest, <today's date>`. Keep the list items as they are. No code blocks.
+1. The digest. The first message is the w-next snapshot as text, with its colored circles and the `#` sections turned into short bold headings, and a first line `:sunrise: [Codex] Crono morning digest, <today's date>`. Keep the list items as they are. No code blocks.
 2. One message per blocker that needs the owner, in this form:
    ```
-   :sunrise: Crono needs your help: <repo>#<n> <issue title> <issue link>
+   :sunrise: [Codex] Crono needs your help: <repo>#<n> <issue title> <issue link>
    Why it's stuck: <one or two sentences, from the issue>
    Prompt for Claude:
    <a self-contained prompt, see below>
    ```
    The "Prompt for Claude" block is plain text the owner copies and pastes into a Claude session, so it must stand on its own. Write it as: "Grill me on <repo>#<n> (<issue title>). Context: <what the ticket is for and what is blocked>. Open questions, each with the recommended answer: 1) ... 2) ... Ask me the questions one at a time, challenge my answers where they are weak, and when they are settled, tell me the decisions so they can be written as a comment on the issue and the labels changed." Keep the questions and recommended answers copied from the agent's comment, unchanged. If there is no clear question yet, write the open question yourself and mark your recommendation as yours.
-3. If nothing needs the owner's help, send one line instead: `:sunrise: Crono: nothing is waiting on you this morning.`
+3. If nothing needs the owner's help, send one line instead: `:sunrise: [Codex] Crono: nothing is waiting on you this morning.`
 
 Don't send a blocker that you already sent in an earlier digest: check `~/.crono/sent.log` and list only what is new or changed. After you send a blocker, add a line `<date> <repo>#<n> <last comment id>` to it.
 

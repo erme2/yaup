@@ -54,11 +54,11 @@ Append one summary per run to `logs/apollo.log` in the Yaup root: the time, each
 
 ## Slack updates to erme2
 
-Send messages with `mcp__claude_ai_Slack__slack_send_message` to `channel_id` `C0CHV4062FN` (the #sweegly channel). Start every message with the icon `:sunny:`, then a space, then the text. Keep each to one or two plain-text lines:
+Send messages with `mcp__claude_ai_Slack__slack_send_message` to `channel_id` `C0CHV4062FN` (the #sweegly channel). Start every message with the icon `:sunny:`, then a space, then `[Claude]` (the runner that is running you), then a space, then the text. Keep each to one or two plain-text lines:
 
-1. First thing in every run, before any other work: `Apollo starting pass`.
-2. Any blocker, sent as soon as it is hit: `Apollo blocked: <repo>#<n> <reason>`.
-3. At the end of every run, a short summary of what it did: `Apollo done: <what was merged, fixed or replied to>`, or `Apollo: nothing to do` when no pull request needed action. End the last message of the run with ` (took Xm Ys)`; `bin/apollo` gives you the start time in the prompt.
+1. First thing in every run, before any other work: `[Claude] Apollo starting pass`.
+2. Any blocker, sent as soon as it is hit: `[Claude] Apollo blocked: <repo>#<n> <reason>`.
+3. At the end of every run, a short summary of what it did: `[Claude] Apollo done: <what was merged, fixed or replied to>`, or `[Claude] Apollo: nothing to do` when no pull request needed action. End the last message of the run with ` (took Xm Ys)`; `bin/apollo` gives you the start time in the prompt.
 
 If the Slack send tool is not available in this session, send the same message from the shell with the helper instead of skipping it:
 

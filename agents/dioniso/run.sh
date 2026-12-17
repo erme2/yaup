@@ -8,6 +8,7 @@ WORKSPACE="__WORKSPACE__"
 LOGS="$HERE/logs"
 LOCK="$HERE/run.lock"
 mkdir -p "$HERE"
+export AGENT_RUNNER=Claude
 export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 # Shell guard: a git wrapper first on PATH refuses commands that switch or discard work in the
 # shared checkouts under repos/, including inside compound commands (cd ... && git checkout),
