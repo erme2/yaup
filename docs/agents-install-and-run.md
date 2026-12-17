@@ -13,7 +13,7 @@ The agents that work the Sweegly and Omango boards unattended, some on Claude an
 | Crono | Morning digest: the w-next snapshot and the blockers that need the owner | every day at 07:00 | `agents/crono` |
 | Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes | every 20 minutes from 09:00 through 21:00 local time, a launchd job written by the installer, run by Codex | `agents/athena` |
 
-Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`. Athena (the review agent) is installed by the same installer and runs on Codex (every 20 minutes, 09:00 through 21:00).
+Athena (the review agent) is installed by the same installer and runs on Codex (every 20 minutes, 09:00 through 21:00).
 
 Each agent folder holds:
 - `prompt.md`: the instructions the agent runs with;
@@ -98,7 +98,7 @@ To test an agent without waiting for its slot, run its wrapper directly:
 /bin/bash ~/.ermes/run.sh
 ```
 
-It takes the same lock as its scheduled runs, so it's skipped if another run of that agent (or of Apollo, for Efesto and Dioniso) is in progress.
+It takes the same lock as its scheduled runs, so it's skipped if another run of that agent is in progress.
 
 ## Stop or remove an agent
 
@@ -130,7 +130,7 @@ Each run writes:
 
 ## Locks
 
-Every agent has its own lock, `~/.<name>/run.lock`, so a long run only skips that agent's next slot. Efesto runs at :00 and Dioniso at :30, and they can overlap. They share the checkouts in `repos/`, so neither touches a repository where the other has an item In Progress. Apollo switches branches in every repository, so it takes both Efesto's and Dioniso's locks, and it skips its pass while either developer is running. I haven't checked whether Zeus's deploy steps touch `repos/`. If they do, Zeus should take the developer locks too.
+Every agent has its own lock, `~/.<name>/run.lock`, so a long run only skips that agent's next slot. Efesto runs at :00 and Dioniso at :30, and they can overlap. They share the checkouts in `repos/`, so neither touches a repository where the other has an item In Progress. I haven't checked whether Zeus's deploy steps touch `repos/`. If they do, Zeus should take the developer locks too.
 
 ## Mac notes
 

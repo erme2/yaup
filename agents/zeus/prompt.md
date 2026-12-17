@@ -38,12 +38,12 @@ Work through the products strictly in order. Do not start the next deploy until 
 
 ## Slack
 
-Send each message with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:zap:`, then a space, then one or two lines of plain text. No code blocks.
+Send each message with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:zap:`, then a space, then `[Claude]` (the runner that is running you), then a space, then one or two lines of plain text. No code blocks.
 
-- First thing in every run, before any check: `:zap: Zeus starting hourly run`
-- Start, before a deploy: `:zap: Zeus deploying <product> <tag> to dev (live <old version>)`
-- Blocker, as soon as it happens: `:zap: Zeus blocked: <product> <reason> <run url if any>`
-- End of every run, a short summary of what it did: `:zap: Zeus done: <product> <tag> live on dev, run <run url>` for each deploy, and `:zap: Zeus: nothing new (pane <live> / latte <live> / sweegly <live>)` when nothing was deployed. If some products were deployed and others skipped, include both in the one message.
+- First thing in every run, before any check: `:zap: [Claude] Zeus starting hourly run`
+- Start, before a deploy: `:zap: [Claude] Zeus deploying <product> <tag> to dev (live <old version>)`
+- Blocker, as soon as it happens: `:zap: [Claude] Zeus blocked: <product> <reason> <run url if any>`
+- End of every run, a short summary of what it did: `:zap: [Claude] Zeus done: <product> <tag> live on dev, run <run url>` for each deploy, and `:zap: [Claude] Zeus: nothing new (pane <live> / latte <live> / sweegly <live>)` when nothing was deployed. If some products were deployed and others skipped, include both in the one message.
 
 If a Slack send fails, note it in the final report and carry on.
 

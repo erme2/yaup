@@ -6,6 +6,7 @@ HERE="$HOME/.crono"
 WORKSPACE="__WORKSPACE__"
 LOGS="$HERE/logs"
 LOCK="$HERE/run.lock"
+export AGENT_RUNNER=Codex
 export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 # Node from nvm's default version when nvm is installed: Homebrew's node breaks when Homebrew upgrades a library it links.
 if [ -s "$HOME/.nvm/nvm.sh" ]; then

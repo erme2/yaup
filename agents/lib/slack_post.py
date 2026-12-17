@@ -2,11 +2,13 @@
 # Posts one Slack message as the Yaup agents bot. Used by the agent runners, which have no Slack connector.
 #
 # Usage: slack_post.py <dm|channel> < message.txt
+# Set AGENT_RUNNER (Claude or Codex) and the helper puts "[Claude]" or "[Codex]" at the start of the message, after its icon.
 #   dm       sends to the owner (SLACK_OWNER_DM in ~/.config/yaup/agents.env): opens the bot's DM with the owner.
 #   channel  sends to the #sweegly channel (SLACK_CHANNEL). The bot must be invited to it.
 # The token is read from ~/.config/yaup/slack-token (chmod 600, outside the repo). Nothing is printed except errors.
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -40,6 +42,24 @@ def call(method, token, params):
     return reply
 
 
+def tag_runner(text, runner):
+    """Put "[runner]" right after the message's leading :icon: (or at the very start without one).
+
+    A tag that is already there is left alone; a copy of it elsewhere in the first line is removed first.
+    """
+    if not runner:
+        return text
+    tag = "[" + runner + "]"
+    icon = re.match(r":[a-z0-9_+-]+:[ \t]*", text)
+    head = icon.group(0).strip() + " " if icon else ""
+    rest = text[icon.end():] if icon else text
+    if rest.startswith(tag):
+        return head + rest
+    first, newline, others = rest.partition("\n")
+    first = first.replace(" " + tag, "").replace(tag + " ", "").replace(tag, "")
+    return head + tag + " " + first.lstrip() + newline + others
+
+
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ("dm", "channel"):
         raise SystemExit("usage: slack_post.py <dm|channel> < message.txt")
@@ -53,6 +73,7 @@ def main():
     text = sys.stdin.read().strip()
     if not text:
         raise SystemExit("empty message")
+    text = tag_runner(text, os.environ.get("AGENT_RUNNER", "").strip())
     values = config()
     if sys.argv[1] == "dm":
         opened = call("conversations.open", token, {"users": values["SLACK_OWNER_DM"]})

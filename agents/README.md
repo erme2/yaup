@@ -11,9 +11,9 @@ The agents that run unattended on the owner's Mac, kept here so they can be revi
 | Crono | Morning digest: sends the w-next snapshot and the blockers that need the owner, with a prompt for each | every day at 07:00 | `agents/crono` |
 | Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes | every 20 minutes from 09:00 through 21:00 local time, launchd job from `crontab.line`, run by Codex | `agents/athena` |
 
-Apollo (PR merge and fix pass) lives in `bin/apollo` and `skills/apollo`. Athena's prompt and runner live in `agents/athena/`. She runs on Codex (`codex exec`); the installer schedules her like the others.
+Athena's prompt and runner live in `agents/athena/`. She runs on Codex (`codex exec`); the installer schedules her like the others.
 
-Efesto and Dioniso both use the `just do` skill. They share the checkouts under `repos/` but each has its own lock (`~/.efesto/run.lock`, `~/.dioniso/run.lock`), so they can run at the same time. Neither touches a repository where the other has an item In Progress. Apollo takes both locks while it merges. A ticket belongs to a developer by its `role:` label (`role: backend` or `role: frontend`), or else by its repository.
+Efesto and Dioniso both use the `just do` skill. They share the checkouts under `repos/` but each has its own lock (`~/.efesto/run.lock`, `~/.dioniso/run.lock`), so they can run at the same time. Neither touches a repository where the other has an item In Progress. A ticket belongs to a developer by its `role:` label (`role: backend` or `role: frontend`), or else by its repository.
 
 ## Layout
 
