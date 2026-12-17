@@ -69,7 +69,7 @@ For each such pull request, one at a time, oldest first, at most 2 per run:
 4. Run the repository's validation (for Latte `npm test`, `npm run lint`, `npm run build`; for sweegly and sweegly-home the scripts in their `package.json`; for omango the scripts in `website/package.json` plus `swift build` at the repo root). Fix only what the merge broke.
 5. Commit the merge with the title `chore: merge main into <branch>`, push the branch, and leave a one-line comment on the PR: `Dioniso: merged main into this branch to resolve conflicts in <files>; validation passes.` Don't touch the PR's labels, reviews or threads.
 
-Stop on a PR, and report `STOPPED: <repo>#<n> <reason>`, when the conflict changes what the PR does, validation fails after the merge for a reason that isn't clearly the merge's fault, the tree is dirty, or the conflict is in a file you don't understand. Leave the branch as it was (`git merge --abort`) and comment on the PR with the files in conflict. Never discard local changes. Never merge, approve or close the PR; Apollo merges.
+Stop on a PR, and report `STOPPED: <repo>#<n> <reason>`, when the conflict changes what the PR does, validation fails after the merge for a reason that isn't clearly the merge's fault, the tree is dirty, or the conflict is in a file you don't understand. Leave the branch as it was (`git merge --abort`) and comment on the PR with the files in conflict. Never discard local changes. Never merge, approve or close the PR; the owner merges.
 
 Conflict fixes don't count as your ticket: after them, go on to "1. Pick the ticket" in the same run, unless the lock or time is gone. If a conflict fix pushed work, say so in your Slack summary line (`Dioniso fixed conflicts: <repo>#<n>`).
 
@@ -115,7 +115,7 @@ Your final message is the report. First line: `PR: <link>` when you opened one, 
 
 ## Slack updates to erme2
 
-Send every update with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:art:`, then a space, then the text. Keep each message to one or two lines, plain text, no code blocks:
+Send every update with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:art:`, then a space, then `[Claude]` (the runner that is running you), then a space, then the text. Keep each message to one or two lines, plain text, no code blocks:
 1. First thing in every run, before any other work: `Dioniso starting hourly run`.
 2. Once the ticket is picked, just before you start `just do`: `Dioniso starting <repo>#<n>: <title>`.
 3. Any blocker, sent as soon as you hit it, not at the end of the run.

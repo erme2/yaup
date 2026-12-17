@@ -1,6 +1,6 @@
 # Installing and running the agents
 
-The agents that work the Sweegly board unattended live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
+The agents that work the Sweegly and Omango boards unattended, some on Claude and some on Codex, live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
 
 ## The agents
 
@@ -9,15 +9,15 @@ The agents that work the Sweegly board unattended live in `agents/`. This page e
 | Efesto | Backend developer: REST API, database, data structures. Takes the next backend ticket, Sweegly first, then Omango (project 17), and runs `just do` | every hour at :00 | `agents/efesto` |
 | Dioniso | Frontend and design developer: UI, components, `.figcraft` files. Takes the next frontend ticket, Omango board (project 17) first, then Sweegly, and runs `just do` | every hour at :30 | `agents/dioniso` |
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
-| Ermes | Unblocks, re-prioritises and refills Next in line for both developers | scheduled by the owner's own crontab line, not by the installer | `agents/ermes` |
+| Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00, a launchd job written by the installer | `agents/ermes` |
 | Crono | Morning digest: the w-next snapshot and the blockers that need the owner | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes; posts its report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, scheduled by the owner's own crontab line, not by the installer | `agents/athena` |
+| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes; posts its report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, a launchd job written by the installer, run by Codex | `agents/athena` |
 
-Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`. Athena (the review agent) is installed by the same installer but scheduled by the owner's own crontab (every 20 minutes, 09:00 through 21:00): her `crontab.line` is a comment, so no launchd job is written for her.
+Athena (the review agent) is installed by the same installer and runs on Codex (every 20 minutes, 09:00 through 21:00).
 
 Each agent folder holds:
 - `prompt.md`: the instructions the agent runs with;
-- `run.sh`: the wrapper launchd starts. It takes a lock, runs `claude -p` with a fixed tool allowlist, and writes logs. It tells the agent when the run started, and the agent ends its last Slack message with `(took Xm Ys)`;
+- `run.sh`: the wrapper launchd starts. It takes a lock, runs `claude -p` with a fixed tool allowlist (Efesto, Dioniso, Zeus) or `codex exec` (Ermes, Crono, Athena), and writes logs. It tells the agent when the run started, and the agent ends its last Slack message with `(took Xm Ys)`;
 - `crontab.line`: the schedule, in crontab notation (minute, hour, then `* * *`). The installer turns it into a launchd job.
 
 Files contain placeholders (`__WORKSPACE__`, `__HOME__`, `__SLACK_OWNER_DM__`, `__SLACK_CHANNEL__`). The installer fills them in.
@@ -25,11 +25,12 @@ Files contain placeholders (`__WORKSPACE__`, `__HOME__`, `__SLACK_OWNER_DM__`, `
 ## Requirements
 
 On the machine that runs the agents:
-- `claude` (Claude Code CLI), logged in as the owner;
+- `claude` (Claude Code CLI), logged in as the owner, for Efesto, Dioniso and Zeus;
+- `codex` (Codex CLI), logged in (`codex login`, ChatGPT account or API key), for Ermes, Crono and Athena;
 - `gh`, logged in as `erme2`, with access to the repositories;
 - `node` and `npm`, preferably through nvm: the runners put nvm's default version first on their PATH (Homebrew's node can break when Homebrew upgrades a library it links);
 - `git`, `php`, `composer`, `python3`, and `docker` if Pane's integration tests should run;
-- the Slack connector available to Claude, or the Slack bot token below (the fallback for runners that have no connector, such as Codex);
+- the Slack connector available to Claude (Efesto, Dioniso, Zeus), and the Slack bot token below for Ermes and Crono, which run on Codex and have no connector (it is also the fallback for the others);
 - this repository checked out at the workspace path (`/Volumes/code/yaup` on the Mac), with the checkouts under `repos/`.
 
 ## Install
@@ -46,7 +47,7 @@ On the machine that runs the agents:
    - `SLACK_OWNER_DM`: the owner's own Slack DM channel ID (the agents send blockers and digests there);
    - `SLACK_CHANNEL`: the #sweegly channel ID (the run starts and summaries go there).
 
-   **Slack bot token** (needed only for the fallback `agents/lib/slack_post.py`):
+   **Slack bot token** (needed by `agents/lib/slack_post.py`, which Ermes and Crono use for every message and the other agents use as a fallback):
    1. In https://api.slack.com/apps open (or create) the Yaup agents app and give its bot token the scopes `chat:write`, `im:write` (to open the owner's DM) and `channels:read`; reinstall the app to the workspace if Slack asks.
    2. In App Home, turn on the Messages tab so the bot can DM you.
    3. Invite the bot to the #sweegly channel (`/invite @yaup_agents`).
@@ -97,7 +98,7 @@ To test an agent without waiting for its slot, run its wrapper directly:
 /bin/bash ~/.ermes/run.sh
 ```
 
-It takes the same lock as its scheduled runs, so it's skipped if another run of that agent (or of Apollo, for Efesto and Dioniso) is in progress.
+It takes the same lock as its scheduled runs, so it's skipped if another run of that agent is in progress.
 
 ## Stop or remove an agent
 
@@ -121,14 +122,15 @@ rm -rf ~/.ermes/run.lock                          # likewise ~/.<name>/run.lock 
 ## Logs
 
 Each run writes:
-- `~/.<name>/logs/<date>_<time>.log`: the run's own log, with the final report at the end;
-- `~/.<name>/logs/<date>_<time>.log.json`: the raw JSON output of `claude -p`;
+- `~/.<name>/logs/<date>_<time>.log`: the run's own log. For the Claude agents (Efesto, Dioniso, Zeus) it ends with the final report. For the Codex agents (Ermes, Crono, Athena) it holds Codex's full output, every command and its result, and ends with `run finished (exit N)`; their final report is not in it, it is in the `.log.last` file;
+- `~/.<name>/logs/<date>_<time>.log.json`: the raw JSON output of `claude -p` (Efesto, Dioniso, Zeus);
+- `~/.<name>/logs/<date>_<time>.log.last`: the final report of a Codex run (`codex exec -o`), the short summary to read first;
 - `~/.<name>/logs/launchd.log`: anything launchd itself captured from the runner;
 - `~/.<name>/logs/skipped.log`: runs that were skipped because the lock was held or the workspace was not mounted.
 
 ## Locks
 
-Every agent has its own lock, `~/.<name>/run.lock`, so a long run only skips that agent's next slot. Efesto runs at :00 and Dioniso at :30, and they can overlap. They share the checkouts in `repos/`, so neither touches a repository where the other has an item In Progress. Apollo switches branches in every repository, so it takes both Efesto's and Dioniso's locks, and it skips its pass while either developer is running. I haven't checked whether Zeus's deploy steps touch `repos/`. If they do, Zeus should take the developer locks too.
+Every agent has its own lock, `~/.<name>/run.lock`, so a long run only skips that agent's next slot. Efesto runs at :00 and Dioniso at :30, and they can overlap. They share the checkouts in `repos/`, so neither touches a repository where the other has an item In Progress. I haven't checked whether Zeus's deploy steps touch `repos/`. If they do, Zeus should take the developer locks too.
 
 ## Mac notes
 
@@ -147,4 +149,4 @@ The installer now writes launchd jobs, so it is macOS-only. A Raspberry Pi would
 2. Preview with `AGENTS_DRY_RUN=1 … agents/install.sh <name>`.
 3. Install on each machine with `agents/install.sh <name>` after the merge.
 
-Nothing in `agents/` holds a secret. The agents use the owner's `gh` login and the Slack connector. Keep personal IDs and paths in `~/.config/yaup/agents.env`, not in the files.
+Nothing in `agents/` holds a secret. The agents use the owner's `gh` login. Efesto, Dioniso and Zeus post to Slack through the Slack connector in Claude. Ermes and Crono run on Codex, which has no connector, so they post through `agents/lib/slack_post.py` with the bot token (setup: "Slack bot token" above). Keep personal IDs and paths in `~/.config/yaup/agents.env`, not in the files.

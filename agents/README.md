@@ -1,6 +1,6 @@
 # Yaup agents
 
-The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude; Ermes, Crono and Athena run on Codex and post to Slack through `agents/lib/slack_post.py`.
+The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude (`claude -p`); Ermes, Crono and Athena run on Codex (`codex exec`). Codex has no Slack connector, so Ermes and Crono post through `agents/lib/slack_post.py` and keep what they already sent in `~/.<name>/sent.log`; Athena's runner posts her final report to `#sweegly` the same way.
 
 | Agent | Role | Schedule (local time) | Folder |
 |---|---|---|---|
@@ -9,24 +9,24 @@ The agents that run unattended on the owner's Mac, kept here so they can be revi
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00 | `agents/ermes` |
 | Crono | Morning digest: sends the w-next snapshot and the blockers that need the owner, with a prompt for each | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes; posts its run report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, scheduled by the user's crontab | `agents/athena` |
+| Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes; posts its run report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, launchd job from `crontab.line`, run by Codex | `agents/athena` |
 
-Apollo (PR merge and fix pass) lives in `bin/apollo` and `skills/apollo`. Athena's prompt and runner live in `agents/athena/`; the user's crontab schedules her, so the installer only copies her files.
+Athena's prompt and runner live in `agents/athena/`. She runs on Codex (`codex exec`); the installer schedules her like the others.
 
-Efesto and Dioniso both use the `just do` skill. They share the checkouts under `repos/` but each has its own lock (`~/.efesto/run.lock`, `~/.dioniso/run.lock`), so they can run at the same time. Neither touches a repository where the other has an item In Progress. Apollo takes both locks while it merges. A ticket belongs to a developer by its `role:` label (`role: backend` or `role: frontend`), or else by its repository.
+Efesto and Dioniso both use the `just do` skill. They share the checkouts under `repos/` but each has its own lock (`~/.efesto/run.lock`, `~/.dioniso/run.lock`), so they can run at the same time. Neither touches a repository where the other has an item In Progress. A ticket belongs to a developer by its `role:` label (`role: backend` or `role: frontend`), or else by its repository.
 
 ## Layout
 
 Each agent folder has:
 - `prompt.md`: the instructions it runs with;
-- `run.sh`: the wrapper cron starts. It takes a lock, runs `claude -p` with a fixed tool allowlist, and writes logs under `~/.<name>/logs`;
-- `crontab.line`: the schedule, one crontab line.
+- `run.sh`: the wrapper the launchd job starts. It takes a lock, runs `claude -p` (Efesto, Dioniso, Zeus) or `codex exec` (Ermes, Crono, Athena), and writes logs under `~/.<name>/logs`;
+- `crontab.line`: the schedule, in crontab notation (minute, hour, then `* * *`; lists, ranges and `*/N` work; several lines are allowed).
 
 Files contain placeholders (`__WORKSPACE__`, `__SLACK_OWNER_DM__`, `__SLACK_CHANNEL__`, `__HOME__`). `install.sh` fills them in from a local config.
 
-The agents run from the user's crontab, so the same setup works on the Mac and on a Raspberry Pi. Each agent has its own marked block in the crontab (`# >>> yaup agent: <name>`), and `install.sh` replaces only that block.
+Each agent runs from its own launchd job (`local.yaup.<name>`), written by `install.sh` from `crontab.line`. launchd runs in the logged-in session, so the jobs can use the Keychain logins that cron can't reach. The installer is macOS-only.
 
-Mac notes: cron does not run jobs missed while the Mac sleeps (launchd did), and the first run needs Full Disk Access for `cron` (System Settings → Privacy & Security) if the workspace is on an external volume such as `/Volumes/code`. `run.sh` sets its own PATH and logs to `~/.<name>/logs/cron.log` as well as its own log file.
+Mac notes: a run missed while the Mac sleeps starts when it wakes. `run.sh` sets its own PATH and logs to `~/.<name>/logs`.
 
 ## Install
 
@@ -36,7 +36,7 @@ Mac notes: cron does not run jobs missed while the Mac sleeps (launchd did), and
 3. Install one agent or all of them:
    `agents/install.sh efesto` or `agents/install.sh all`
 
-The install copies the rendered prompt and runner into `~/.<name>` and replaces that agent's crontab block. A first install also retires the agent's old launchd job.
+The install copies the rendered prompt and runner into `~/.<name>` and replaces that agent's launchd job. It also removes the agent's old crontab block, if there is one.
 
 ## Changing an agent
 
@@ -44,6 +44,6 @@ Edit the file in its folder, open a PR, and run `install.sh` on each machine aft
 
 ## Notes
 
-- Nothing here holds a secret. The agents use the owner's `gh` login and the Slack connector.
+- Nothing here holds a secret. The agents use the owner's `gh` login. Ermes and Crono post to Slack through `agents/lib/slack_post.py`, which reads the bot token from `~/.config/yaup/slack-token` (chmod 600, outside the repo). See "Slack bot token" in `docs/agents-install-and-run.md` for setup.
 - The repo is public, so keep personal IDs and paths out of these files. Put them in the local config.
 - A run that finds the previous run still holding its lock exits without posting. The wrapper logs the skip in `logs/skipped.log`.

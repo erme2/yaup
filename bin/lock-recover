@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Takes over a stale Apollo lock. Used by bin/apollo only when mkdir of the lock directory has failed.
+# Takes over a stale agent lock. Used by agents/lib/lock.sh only when mkdir of the lock directory has failed.
 #
-# Usage: apollo-recover.py <lock-dir> <recovery-file> <pid>
+# Usage: lock-recover <lock-dir> <recovery-file> <pid>
 #
 # The recovery step runs under an exclusive flock on <recovery-file>. The kernel releases a flock when
 # its process exits, even if that process was killed or suspended, so a dead recovery can't leave the
