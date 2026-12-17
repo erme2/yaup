@@ -44,6 +44,6 @@ Edit the file in its folder, open a PR, and run `install.sh` on each machine aft
 
 ## Notes
 
-- Nothing here holds a secret. The agents use the owner's `gh` login and the Slack connector.
+- Nothing here holds a secret. The agents use the owner's `gh` login. Ermes and Crono post to Slack through `agents/lib/slack_post.py`, which reads the bot token from `~/.config/yaup/slack-token` (chmod 600, outside the repo). See "Slack bot token" in `docs/agents-install-and-run.md` for setup.
 - The repo is public, so keep personal IDs and paths out of these files. Put them in the local config.
 - A run that finds the previous run still holding its lock exits without posting. The wrapper logs the skip in `logs/skipped.log`.
