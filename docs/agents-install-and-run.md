@@ -17,7 +17,7 @@ Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`
 
 Each agent folder holds:
 - `prompt.md`: the instructions the agent runs with;
-- `run.sh`: the wrapper launchd starts. It takes a lock, runs `claude -p` with a fixed tool allowlist, and writes logs. It tells the agent when the run started, and the agent ends its last Slack message with `(took Xm Ys)`;
+- `run.sh`: the wrapper launchd starts. It takes a lock, runs `claude -p` with a fixed tool allowlist (Efesto, Dioniso, Zeus) or `codex exec` (Ermes, Crono, Athena), and writes logs. It tells the agent when the run started, and the agent ends its last Slack message with `(took Xm Ys)`;
 - `crontab.line`: the schedule, in crontab notation (minute, hour, then `* * *`). The installer turns it into a launchd job.
 
 Files contain placeholders (`__WORKSPACE__`, `__HOME__`, `__SLACK_OWNER_DM__`, `__SLACK_CHANNEL__`). The installer fills them in.
@@ -29,7 +29,7 @@ On the machine that runs the agents:
 - `gh`, logged in as `erme2`, with access to the repositories;
 - `node` and `npm`, preferably through nvm: the runners put nvm's default version first on their PATH (Homebrew's node can break when Homebrew upgrades a library it links);
 - `git`, `php`, `composer`, `python3`, and `docker` if Pane's integration tests should run;
-- the Slack connector available to Claude, or the Slack bot token below (the fallback for runners that have no connector, such as Codex);
+- the Slack connector available to Claude (Efesto, Dioniso, Zeus), and the Slack bot token below for Ermes and Crono, which run on Codex and have no connector (it is also the fallback for the others);
 - this repository checked out at the workspace path (`/Volumes/code/yaup` on the Mac), with the checkouts under `repos/`.
 
 ## Install
@@ -46,7 +46,7 @@ On the machine that runs the agents:
    - `SLACK_OWNER_DM`: the owner's own Slack DM channel ID (the agents send blockers and digests there);
    - `SLACK_CHANNEL`: the #sweegly channel ID (the run starts and summaries go there).
 
-   **Slack bot token** (needed only for the fallback `agents/lib/slack_post.py`):
+   **Slack bot token** (needed by `agents/lib/slack_post.py`, which Ermes and Crono use for every message and the other agents use as a fallback):
    1. In https://api.slack.com/apps open (or create) the Yaup agents app and give its bot token the scopes `chat:write`, `im:write` (to open the owner's DM) and `channels:read`; reinstall the app to the workspace if Slack asks.
    2. In App Home, turn on the Messages tab so the bot can DM you.
    3. Invite the bot to the #sweegly channel (`/invite @yaup_agents`).
@@ -147,4 +147,4 @@ The installer now writes launchd jobs, so it is macOS-only. A Raspberry Pi would
 2. Preview with `AGENTS_DRY_RUN=1 … agents/install.sh <name>`.
 3. Install on each machine with `agents/install.sh <name>` after the merge.
 
-Nothing in `agents/` holds a secret. The agents use the owner's `gh` login and the Slack connector. Keep personal IDs and paths in `~/.config/yaup/agents.env`, not in the files.
+Nothing in `agents/` holds a secret. The agents use the owner's `gh` login. Efesto, Dioniso and Zeus post to Slack through the Slack connector in Claude. Ermes and Crono run on Codex, which has no connector, so they post through `agents/lib/slack_post.py` with the bot token (setup: "Slack bot token" above). Keep personal IDs and paths in `~/.config/yaup/agents.env`, not in the files.
