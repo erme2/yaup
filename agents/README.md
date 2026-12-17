@@ -9,9 +9,9 @@ The Claude agents that run unattended on the owner's Mac, kept here so they can 
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00 | `agents/ermes` |
 | Crono | Morning digest: sends the w-next snapshot and the blockers that need the owner, with a prompt for each | every day at 07:00 | `agents/crono` |
-| Athena | Independent PR reviewer: reviews open PRs in registered repos plus explicitly scoped Omango, posts findings, never fixes | every 30 minutes, scheduled by Codex | `agents/athena` |
+| Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes | every 20 minutes from 09:00 through 21:00 local time, scheduled by the user's crontab | `agents/athena` |
 
-Apollo (PR merge and fix pass) lives in `bin/apollo` and `skills/apollo`. Athena's prompt and runner live in `agents/athena/`; Codex schedules her, so the installer only copies her files.
+Apollo (PR merge and fix pass) lives in `bin/apollo` and `skills/apollo`. Athena's prompt and runner live in `agents/athena/`; the user's crontab schedules her, so the installer only copies her files.
 
 Efesto and Dioniso both use the `just do` skill. They share the checkouts under `repos/` but each has its own lock (`~/.efesto/run.lock`, `~/.dioniso/run.lock`), so they can run at the same time. Neither touches a repository where the other has an item In Progress. Apollo takes both locks while it merges. A ticket belongs to a developer by its `role:` label (`role: backend` or `role: frontend`), or else by its repository.
 
