@@ -1,1 +1,1 @@
-# Athena is scheduled by Codex, not by launchd. The installer only copies her files.
+# Athena is scheduled by the user's crontab. The installer only copies her files.
