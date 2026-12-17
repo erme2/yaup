@@ -107,7 +107,7 @@ ALLOWED=(
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)"
   "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(jq:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)"
   "Bash(touch:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(test:*)" "Bash(cd:*)" "Bash(pwd)" "Bash(date:*)"
-  "Bash(export:*)" "Bash(sleep:*)"
+  "Bash(export:*)" "Bash(env:*)" "Bash(sleep:*)"
   "Bash(dbmate:*)" "Bash(bin/migrate:*)" "Bash(tests/*)" "Bash(bash tests/*)" "Bash(scripts/*)" "Bash(./scripts/*)" "Bash(bash scripts/*)"
   "mcp__claude_ai_Slack__slack_send_message"
 )
