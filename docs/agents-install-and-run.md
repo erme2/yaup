@@ -9,11 +9,11 @@ The Claude agents that work the Sweegly board unattended live in `agents/`. This
 | Efesto | Backend developer: REST API, database, data structures. Takes the next backend ticket, Sweegly first, then Omango (project 17), and runs `just do` | every hour at :00 | `agents/efesto` |
 | Dioniso | Frontend and design developer: UI, components, `.figcraft` files. Takes the next frontend ticket, Omango board (project 17) first, then Sweegly, and runs `just do` | every hour at :30 | `agents/dioniso` |
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
-| Ermes | Unblocks, re-prioritises and refills Next in line for both developers | scheduled by the owner's own crontab line, not by the installer | `agents/ermes` |
+| Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00, a launchd job written by the installer | `agents/ermes` |
 | Crono | Morning digest: the w-next snapshot and the blockers that need the owner | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes | every 20 minutes from 09:00 through 21:00 local time, scheduled by the owner's own crontab line, not by the installer | `agents/athena` |
+| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes | every 20 minutes from 09:00 through 21:00 local time, a launchd job written by the installer, run by Codex | `agents/athena` |
 
-Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`. Athena (the review agent) is installed by the same installer but scheduled by the owner's own crontab (every 20 minutes, 09:00 through 21:00): her `crontab.line` is a comment, so no launchd job is written for her.
+Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`. Athena (the review agent) is installed by the same installer and runs on Codex (every 20 minutes, 09:00 through 21:00).
 
 Each agent folder holds:
 - `prompt.md`: the instructions the agent runs with;
