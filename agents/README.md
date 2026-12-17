@@ -1,6 +1,6 @@
 # Yaup agents
 
-The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude (`claude -p`); Ermes, Crono and Athena run on Codex (`codex exec`). Codex has no Slack connector, so Ermes and Crono post through `agents/lib/slack_post.py` and keep what they already sent in `~/.<name>/sent.log`.
+The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude (`claude -p`); Ermes, Crono and Athena run on Codex (`codex exec`). Codex has no Slack connector, so Ermes and Crono post through `agents/lib/slack_post.py` and keep what they already sent in `~/.<name>/sent.log`; Athena's runner posts her final report to `#sweegly` the same way.
 
 | Agent | Role | Schedule (local time) | Folder |
 |---|---|---|---|
@@ -9,7 +9,7 @@ The agents that run unattended on the owner's Mac, kept here so they can be revi
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00 | `agents/ermes` |
 | Crono | Morning digest: sends the w-next snapshot and the blockers that need the owner, with a prompt for each | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes | every 20 minutes from 09:00 through 21:00 local time, launchd job from `crontab.line`, run by Codex | `agents/athena` |
+| Athena | Runs IRA on open PRs in registered repos plus explicitly scoped Omango, approves clean PRs and requests changes for actionable findings as `sweegly`, never fixes; posts its run report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, launchd job from `crontab.line`, run by Codex | `agents/athena` |
 
 Athena's prompt and runner live in `agents/athena/`. She runs on Codex (`codex exec`); the installer schedules her like the others.
 

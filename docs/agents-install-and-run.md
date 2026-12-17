@@ -11,7 +11,7 @@ The agents that work the Sweegly and Omango boards unattended, some on Claude an
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | 08:00, 12:00 and 18:00, a launchd job written by the installer | `agents/ermes` |
 | Crono | Morning digest: the w-next snapshot and the blockers that need the owner | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes | every 20 minutes from 09:00 through 21:00 local time, a launchd job written by the installer, run by Codex | `agents/athena` |
+| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes; posts its report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, a launchd job written by the installer, run by Codex | `agents/athena` |
 
 Athena (the review agent) is installed by the same installer and runs on Codex (every 20 minutes, 09:00 through 21:00).
 

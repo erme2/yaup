@@ -49,5 +49,20 @@ codex exec \
   "$(cat "$HERE/prompt.md")" > "$log" 2>&1
 status=$?
 
-echo "$(date) run finished (exit $status)" >> "$log"
-exit "$status"
+# Codex has no Slack connector. Post its final IRA report through the same bot
+# helper Ermes uses, while keeping the full transcript in the local run log.
+slack_status=0
+if [ -s "$log.last" ]; then
+  {
+    printf ':envelope: *Athena IRA report*\n'
+    cat "$log.last"
+  } | python3 "$WORKSPACE/agents/lib/slack_post.py" channel >> "$log" 2>&1
+  slack_status=$?
+else
+  echo "$(date) no final report to send to Slack" >> "$log"
+  slack_status=1
+fi
+
+echo "$(date) run finished (Codex exit $status, Slack exit $slack_status)" >> "$log"
+[ "$status" -ne 0 ] && exit "$status"
+exit "$slack_status"

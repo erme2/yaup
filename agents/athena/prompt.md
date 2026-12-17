@@ -35,4 +35,4 @@ Never submit a formal approval unless the review has no blockers and no actionab
 
 ## Report
 
-Your final message is the report, kept short: the pull requests you reviewed (repository, number, head commit, findings count, and whether you approved or requested changes), the ones you skipped and why, and any that failed. If Slack is not available to you in this session, say so in one line and don't try to send anything.
+Your final message is the report, kept short so the runner can post it in `#sweegly`: the pull requests you reviewed (repository, number, head commit, findings count, and whether you approved or requested changes), the ones you skipped and why, and any that failed. Do not send Slack messages yourself; the runner posts this final report through the shared Slack helper.
