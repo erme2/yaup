@@ -12,7 +12,7 @@ cases = [
     (":envelope: Ermes update [Codex]", "Codex", ":envelope: [Codex] Ermes update"),
     (":envelope: Ermes [Codex] update", "Codex", ":envelope: [Codex] Ermes update"),
     (":envelope: [Claude] Ermes update", "Codex", ":envelope: [Codex] [Claude] Ermes update"),
-    ("Apollo done", "Claude", "[Claude] Apollo done"),
+    ("Zeus done", "Claude", "[Claude] Zeus done"),
     (":sunrise: Crono\nline [Codex] two", "Codex", ":sunrise: [Codex] Crono\nline [Codex] two"),
     (":sunrise:Crono", "Codex", ":sunrise: [Codex] Crono"),
     (":sunrise: Crono", "", ":sunrise: Crono"),
