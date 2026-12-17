@@ -1,6 +1,6 @@
 # Installing and running the agents
 
-The Claude agents that work the Sweegly board unattended live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
+The agents that work the Sweegly board unattended live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
 
 ## The agents
 
@@ -11,7 +11,7 @@ The Claude agents that work the Sweegly board unattended live in `agents/`. This
 | Zeus | Deploys new tags of pane, latte and sweegly to dev | every hour at :10 | `agents/zeus` |
 | Ermes | Unblocks, re-prioritises and refills Next in line for both developers | scheduled by the owner's own crontab line, not by the installer | `agents/ermes` |
 | Crono | Morning digest: the w-next snapshot and the blockers that need the owner | every day at 07:00 | `agents/crono` |
-| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes | every 20 minutes from 09:00 through 21:00 local time, scheduled by the owner's own crontab line, not by the installer | `agents/athena` |
+| Athena | Runs IRA on open PRs, approves clean ones and requests changes for actionable findings, never fixes; posts its report to `#sweegly` | every 20 minutes from 09:00 through 21:00 local time, scheduled by the owner's own crontab line, not by the installer | `agents/athena` |
 
 Apollo (the PR merge and fix pass) is separate: `bin/apollo` and `skills/apollo`. Athena (the review agent) is installed by the same installer but scheduled by the owner's own crontab (every 20 minutes, 09:00 through 21:00): her `crontab.line` is a comment, so no launchd job is written for her.
 
