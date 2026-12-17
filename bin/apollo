@@ -8,6 +8,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOCK="$ROOT/.apollo.lock"
 LOG="$ROOT/logs/apollo.log"
+export AGENT_RUNNER=Claude
 CLAUDE="${CLAUDE_BIN:-$HOME/.local/bin/claude}"
 
 mkdir -p "$ROOT/logs"

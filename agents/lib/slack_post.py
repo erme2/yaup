@@ -2,11 +2,13 @@
 # Posts one Slack message as the Yaup agents bot. Used by the agent runners, which have no Slack connector.
 #
 # Usage: slack_post.py <dm|channel> < message.txt
+# Set AGENT_RUNNER (Claude or Codex) and the helper puts "[Claude]" or "[Codex]" at the start of the message, after its icon.
 #   dm       sends to the owner (SLACK_OWNER_DM in ~/.config/yaup/agents.env): opens the bot's DM with the owner.
 #   channel  sends to the #sweegly channel (SLACK_CHANNEL). The bot must be invited to it.
 # The token is read from ~/.config/yaup/slack-token (chmod 600, outside the repo). Nothing is printed except errors.
 import json
 import os
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -53,6 +55,12 @@ def main():
     text = sys.stdin.read().strip()
     if not text:
         raise SystemExit("empty message")
+    # The runner (AGENT_RUNNER=Claude or Codex, set by run.sh) is named at the start of every message, after its icon.
+    runner = os.environ.get("AGENT_RUNNER", "").strip()
+    if runner and "[" + runner + "]" not in text.split("\n")[0]:
+        icon = re.match(r":[a-z0-9_+-]+:\s*", text)
+        rest = text[icon.end():] if icon else text
+        text = (icon.group(0).strip() + " " if icon else "") + "[" + runner + "] " + rest
     values = config()
     if sys.argv[1] == "dm":
         opened = call("conversations.open", token, {"users": values["SLACK_OWNER_DM"]})

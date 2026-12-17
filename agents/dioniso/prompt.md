@@ -115,7 +115,7 @@ Your final message is the report. First line: `PR: <link>` when you opened one, 
 
 ## Slack updates to erme2
 
-Send every update with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:art:`, then a space, then the text. Keep each message to one or two lines, plain text, no code blocks:
+Send every update with `mcp__claude_ai_Slack__slack_send_message`, `channel_id` `__SLACK_CHANNEL__` (the #sweegly channel). Start every message with the icon `:art:`, then a space, then `[Claude]` (the runner that is running you), then a space, then the text. Keep each message to one or two lines, plain text, no code blocks:
 1. First thing in every run, before any other work: `Dioniso starting hourly run`.
 2. Once the ticket is picked, just before you start `just do`: `Dioniso starting <repo>#<n>: <title>`.
 3. Any blocker, sent as soon as you hit it, not at the end of the run.
