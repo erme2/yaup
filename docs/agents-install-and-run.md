@@ -122,9 +122,9 @@ rm -rf ~/.ermes/run.lock                          # likewise ~/.<name>/run.lock 
 ## Logs
 
 Each run writes:
-- `~/.<name>/logs/<date>_<time>.log`: the run's own log, with the final report at the end;
+- `~/.<name>/logs/<date>_<time>.log`: the run's own log. For the Claude agents (Efesto, Dioniso, Zeus) it ends with the final report. For the Codex agents (Ermes, Crono, Athena) it holds Codex's full output, every command and its result, and ends with `run finished (exit N)`; their final report is not in it, it is in the `.log.last` file;
 - `~/.<name>/logs/<date>_<time>.log.json`: the raw JSON output of `claude -p` (Efesto, Dioniso, Zeus);
-- `~/.<name>/logs/<date>_<time>.log.last`: the final message of `codex exec` (Ermes, Crono, Athena);
+- `~/.<name>/logs/<date>_<time>.log.last`: the final report of a Codex run (`codex exec -o`), the short summary to read first;
 - `~/.<name>/logs/launchd.log`: anything launchd itself captured from the runner;
 - `~/.<name>/logs/skipped.log`: runs that were skipped because the lock was held or the workspace was not mounted.
 
