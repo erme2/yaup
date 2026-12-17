@@ -1,6 +1,6 @@
 # Installing and running the agents
 
-The Claude agents that work the Sweegly board unattended live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
+The agents that work the Sweegly and Omango boards unattended, some on Claude and some on Codex, live in `agents/`. This page explains how to install them on the Mac, how to check and stop them, and where their logs are. The source of truth is the repository; the installed copies live in your home folder.
 
 ## The agents
 
@@ -25,7 +25,8 @@ Files contain placeholders (`__WORKSPACE__`, `__HOME__`, `__SLACK_OWNER_DM__`, `
 ## Requirements
 
 On the machine that runs the agents:
-- `claude` (Claude Code CLI), logged in as the owner;
+- `claude` (Claude Code CLI), logged in as the owner, for Efesto, Dioniso and Zeus;
+- `codex` (Codex CLI), logged in (`codex login`, ChatGPT account or API key), for Ermes, Crono and Athena;
 - `gh`, logged in as `erme2`, with access to the repositories;
 - `node` and `npm`, preferably through nvm: the runners put nvm's default version first on their PATH (Homebrew's node can break when Homebrew upgrades a library it links);
 - `git`, `php`, `composer`, `python3`, and `docker` if Pane's integration tests should run;
@@ -122,7 +123,8 @@ rm -rf ~/.ermes/run.lock                          # likewise ~/.<name>/run.lock 
 
 Each run writes:
 - `~/.<name>/logs/<date>_<time>.log`: the run's own log, with the final report at the end;
-- `~/.<name>/logs/<date>_<time>.log.json`: the raw JSON output of `claude -p`;
+- `~/.<name>/logs/<date>_<time>.log.json`: the raw JSON output of `claude -p` (Efesto, Dioniso, Zeus);
+- `~/.<name>/logs/<date>_<time>.log.last`: the final message of `codex exec` (Ermes, Crono, Athena);
 - `~/.<name>/logs/launchd.log`: anything launchd itself captured from the runner;
 - `~/.<name>/logs/skipped.log`: runs that were skipped because the lock was held or the workspace was not mounted.
 
