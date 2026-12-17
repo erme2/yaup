@@ -1,6 +1,6 @@
 # Yaup agents
 
-The Claude agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled (for example on a Raspberry Pi).
+The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude (`claude -p`); Ermes, Crono and Athena run on Codex (`codex exec`). Codex has no Slack connector, so Ermes and Crono post through `agents/lib/slack_post.py` and keep what they already sent in `~/.<name>/sent.log`.
 
 | Agent | Role | Schedule (local time) | Folder |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Efesto and Dioniso both use the `just do` skill. They share the checkouts under 
 
 Each agent folder has:
 - `prompt.md`: the instructions it runs with;
-- `run.sh`: the wrapper cron starts. It takes a lock, runs `claude -p` with a fixed tool allowlist, and writes logs under `~/.<name>/logs`;
+- `run.sh`: the wrapper the launchd job starts. It takes a lock, runs `claude -p` (Efesto, Dioniso, Zeus) or `codex exec` (Ermes, Crono, Athena), and writes logs under `~/.<name>/logs`;
 - `crontab.line`: the schedule, in crontab notation (minute, hour, then `* * *`; lists, ranges and `*/N` work; several lines are allowed).
 
 Files contain placeholders (`__WORKSPACE__`, `__SLACK_OWNER_DM__`, `__SLACK_CHANNEL__`, `__HOME__`). `install.sh` fills them in from a local config.
@@ -44,6 +44,6 @@ Edit the file in its folder, open a PR, and run `install.sh` on each machine aft
 
 ## Notes
 
-- Nothing here holds a secret. The agents use the owner's `gh` login and the Slack connector.
+- Nothing here holds a secret. The agents use the owner's `gh` login. Ermes and Crono post to Slack through `agents/lib/slack_post.py`, which reads the bot token from `~/.config/yaup/slack-token` (chmod 600, outside the repo). See "Slack bot token" in `docs/agents-install-and-run.md` for setup.
 - The repo is public, so keep personal IDs and paths out of these files. Put them in the local config.
 - A run that finds the previous run still holding its lock exits without posting. The wrapper logs the skip in `logs/skipped.log`.

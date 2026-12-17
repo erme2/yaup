@@ -1,6 +1,6 @@
 #!/bin/bash
 # Crono, the morning board digest agent: sends the w-next snapshot and the blockers that need the owner.
-# Started by its crontab line at 07:00 every day. Logs in ~/.crono/logs.
+# Started by its launchd job (local.yaup.crono) at 07:00 every day, headless Codex (codex exec). Logs in ~/.crono/logs.
 set -u
 HERE="$HOME/.crono"
 WORKSPACE="__WORKSPACE__"
@@ -12,8 +12,6 @@ if [ -s "$HOME/.nvm/nvm.sh" ]; then
   nvm_node=$(bash -c '. "$HOME/.nvm/nvm.sh" --no-use && nvm which default' 2>/dev/null)
   [ -x "$nvm_node" ] && export PATH="$(dirname "$nvm_node"):$PATH"
 fi
-# Claude login under cron: the long-lived token from setup-token, in a 600 file outside the repo.
-if [ -r "$HOME/.config/yaup/claude-token" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$(cat "$HOME/.config/yaup/claude-token")"; fi
 mkdir -p "$LOGS"
 stamp=$(date +%Y-%m-%d_%H%M)
 log="$LOGS/$stamp.log"
@@ -32,23 +30,23 @@ if [ ! -d "$WORKSPACE" ]; then
 fi
 cd "$WORKSPACE" || exit 1
 
-ALLOWED=(
-  Read Glob Grep
-  "Bash(gh:*)" "Bash(jq:*)" "Bash(python3:*)" "Bash(sort:*)" "Bash(grep:*)" "Bash(sed:*)"
-  "Bash(date:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(test:*)" "Bash(head:*)" "Bash(tail:*)"
-  "mcp__claude_ai_Slack__slack_send_message" "mcp__claude_ai_Slack__slack_read_channel"
-)
 
 STARTED=$(date +%s)
-RUN_NOTE="Run started at epoch $STARTED. End the last Slack message you send in this run with ' (took Xm Ys)', where the time is the output of date +%s minus $STARTED."
-claude -p "$(cat "$HERE/prompt.md")
+RUN_NOTE="Your working folder is $HERE and the only place you can write to. The Yaup workspace is $WORKSPACE: read it and run its scripts with cd $WORKSPACE (nothing there can be changed). Run started at epoch $STARTED. End the last Slack message you send in this run with ' (took Xm Ys)', where the time is the output of date +%s minus $STARTED."
+PROMPT="$(cat "$HERE/prompt.md")
 
-$RUN_NOTE" \
-  --model claude-sonnet-5-5 --effort medium \
-  --allowedTools "${ALLOWED[@]}" \
-  --output-format json > "$log.json" 2> "$log"
+$RUN_NOTE"
+
+# The agent's only writable folder is its own ($HERE, for the sent.log it keeps); the Yaup workspace is readable but not writable.
+# Network is on so gh and the Slack helper can reach their services. Slack goes through agents/lib/slack_post.py (Codex has no Slack connector).
+codex exec \
+  -C "$HERE" \
+  -s workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' \
+  --skip-git-repo-check \
+  -o "$log.last" \
+  "$PROMPT" > "$log" 2>&1
 status=$?
 
-report=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("result",""))' "$log.json" 2>/dev/null)
-printf '%s\n' "$report" >> "$log"
 echo "$(date) run finished (exit $status)" >> "$log"
+exit "$status"
