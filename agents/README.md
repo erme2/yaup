@@ -1,6 +1,6 @@
 # Yaup agents
 
-The Claude agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled (for example on a Raspberry Pi).
+The agents that run unattended on the owner's Mac, kept here so they can be reviewed, versioned and reinstalled. Efesto, Dioniso and Zeus run on Claude (`claude -p`); Ermes, Crono and Athena run on Codex (`codex exec`). Codex has no Slack connector, so Ermes and Crono post through `agents/lib/slack_post.py` and keep what they already sent in `~/.<name>/sent.log`.
 
 | Agent | Role | Schedule (local time) | Folder |
 |---|---|---|---|
