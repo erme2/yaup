@@ -1,0 +1,78 @@
+schema_version: 1
+id: 2026-12-18-pane-246-list-member-roles
+title: "feature: owner-only membership changes, leave own membership and ownership handover in Pane (erme2/Pane#246)"
+status: draft
+
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+  approval_note: >
+    Drafted by Efesto on 2026-12-18 after the owner's comment on erme2/Pane#246 (Efesto may draft a
+    Pane-only Git-backed plan; when the owner leaves a shared list, promote the remaining editor and
+    transfer creator ownership through a dedicated endpoint). Nothing is implemented until this file is
+    approved and committed.
+
+context:
+  summary: >
+    Pane#195 (role-aware write rules) and Pane#257 (last-editor guard, 409) are merged, and the Sweegly
+    list_members.role migration and map are merged (erme2/sweegly#77, #89). Still open in Pane: enable the
+    role configuration for lists, list_members and list_items in config/pane_access.php; only the list owner
+    (lists.created_by_membership_id) may add, remove or change the role of OTHER members; any member may
+    delete their OWN membership (leave) without gaining other writes; an owner who leaves hands ownership to
+    a remaining editor through a dedicated endpoint (never generic CRUD); the last-editor guard keeps holding
+    under races. Output for Dioniso (erme2/sweegly#44): the real versioned API calls, fixtures and error codes.
+  assumptions:
+    - "Verified before coding, not assumed: how the creator column is stored and written today, which member and role operations the CRUD route already supports, and the existing error codes (403, 409, 422)."
+
+scope:
+  included:
+    - "config/pane_access.php: role and owner options on the lists, list_members and list_items entries."
+    - "Members rule (app/Support/Maps/MemberScope.php and the CRUD write path): owner-only create, update and delete of other members' rows; a non-owner may delete only their own row."
+    - "Ownership handover: one dedicated, versioned endpoint that promotes the successor to edit if needed and changes the creator column in one transaction with row locks; the creator column stays read-only for generic CRUD."
+    - "Keep the 409 last-editor guard for leave, remove and demote, also under concurrent requests."
+    - "Tests (MemberRolesTest plus owner, leave and handover cases), docs/crud-authentication.md, and an API contract doc with request and response fixtures and error codes for: list members, add, remove, change role, leave, hand over ownership."
+  excluded:
+    - "Any change in erme2/sweegly (migration and map are already merged there) and any frontend code."
+    - "Automatic deletion of a list, or leaving a shared list with no editor."
+    - "Deploying, the dev rollout and the real-account smoke test (owner step, after merge)."
+  files:
+    - config/pane_access.php
+    - app/Support/Maps/MemberScope.php
+    - routes/ (handover route, exact file verified before coding)
+    - app/Http/Controllers/ (handover action, exact file verified before coding)
+    - tests/Feature/crud/MemberRolesTest.php
+    - tests/Feature/crud/PaneAccessRulesTest.php
+    - tests/Feature/crud/Integration/SweeglyCrudTest.php
+    - tests/Fixtures/sweegly-data (role column, kept in step with erme2/sweegly data/)
+    - docs/crud-authentication.md
+    - docs/api-list-sharing.md
+
+implementation_steps:
+  - "Step 1, contract first: read the current code and record in docs/api-list-sharing.md the calls that already work, with fixtures and error codes; link it on erme2/Pane#246 and erme2/sweegly#44 so Dioniso can start on fixtures."
+  - "Step 2, tests first: red tests for non-owner add, remove and role change (403, data unchanged), own-leave allowed, owner leave rejected without a successor, handover success, last-editor races."
+  - "Step 3, enforce owner-only membership changes and own-leave in the members rule."
+  - "Step 4, add the handover endpoint (transaction, rows locked in a fixed order, promote then transfer) and the config entries."
+  - "Step 5, run the MySQL integration test for the concurrent cases, then composer analyse and pint."
+
+verification_plan:
+  - "php artisan test --env=testing --filter=MemberRolesTest"
+  - "php artisan test --env=testing"
+  - "composer analyse"
+  - "vendor/bin/pint --dirty"
+  - "MySQL integration test (PANE_IT_DB_* against mysql:8.4 in Docker) for concurrent leave, demote and handover; GitHub Actions is unavailable, so it runs locally."
+
+risks:
+  - "A rule naming a column that is not in the install's maps fails closed: the role-enabled config must ship only with the Sweegly data ref that has #89."
+  - "Owner and last-editor rules interact: a handover must never leave a moment with no editor or no owner."
+  - "The owner/creator model may differ from this summary once read in code; then this plan is revised and approved again."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
