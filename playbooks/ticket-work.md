@@ -64,3 +64,7 @@ When the human says `R4R`, publish the ticket work for review:
 `R4R` is an explicit delegation of the required Git operations for the current
 ticket only. It does not authorize unrelated commits, force pushes, destructive
 Git commands, or publishing changes outside the ticket scope.
+
+## Browser checks
+
+When a ticket needs a browser check, follow [Browser verification](browser-verification.md).
