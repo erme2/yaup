@@ -51,6 +51,13 @@ implementation_steps:
   - "Verify Node and npm resolve in a non-interactive shell (env -i with PATH set to the launchd PATH from agents/efesto/run.sh)."
   - "Read-only Git check in the same non-interactive context: env -i HOME=$HOME PATH=<launchd PATH> GIT_TERMINAL_PROMPT=0 git -C repos/sweegly-jobs ls-remote --exit-code origin HEAD. Record the exit code only; no credentials or remote details in the output."
   - "Routing test: run the scoped issue query in the same non-interactive context, and confirm that a role: backend + agent: efesto issue in sweegly-jobs is listed and that nothing else is picked up."
+  - |
+    Pinned runtime for headless runs. sweegly-jobs gets scripts/node-pinned.sh, the only way the scheduled
+    runner calls node or npm there. It loads nvm from $HOME/.nvm/nvm.sh, runs nvm use with the version in .nvmrc,
+    checks that node -v equals v + the .nvmrc value, and only then runs its arguments (for example npm ci).
+    If that version is not installed, it fails and names the missing version; it never installs one. Efesto's
+    routing and run steps for sweegly-jobs call this wrapper, not the nvm default that agents/efesto/run.sh puts on PATH.
+    The owner installs the pinned version (nvm install <version>) before the readiness gate is passed.
 
 verification_plan:
   - "vendor/bin/phpunit tests/Repository/RegistryTest.php tests/Command/RegistryValidationTest.php exits 0 (the registry parser and its validation)."
@@ -60,6 +67,8 @@ verification_plan:
   - "An isolated scratch worktree under /private/tmp of the sweegly-jobs default branch: npm ci, npm test, and the synthetic dry-run exit 0. Record exit codes."
   - "The dry-run uses only synthetic fixtures; grep the output and the scripts for AWS, ARN, and network destinations and confirm none are reached."
   - "Non-interactive run of the Efesto scope check from the scheduled context (launchd-like PATH, no interactive shell): records node -v, npm -v and the routing result."
+  - "scripts/node-pinned.sh run under env -i with the launchd PATH from agents/efesto/run.sh and HOME set: exit 0, and node -v prints the .nvmrc version exactly. Record the exit code and that line."
+  - "The same wrapper with a version that is not installed: exit non-zero and a message naming the version (checks the failure path, no install)."
   - "Efesto prompt diff: only the one added scoped exception changes; the rest of the file matches main."
   - "Pane and sweegly-data PHP and SQL paths are not touched (git diff --stat shows no changes there)."
 
@@ -67,6 +76,8 @@ risks:
   - "Routing: an overly broad exception could let Efesto pick tickets in sweegly-jobs without the label. Mitigation: require both role: backend and agent: efesto in the rule text and in the test."
   - "A non-interactive PATH may not find the pinned Node. Mitigation: verify it in the launchd-like context before anything is dispatched."
   - "Registering the repo does not enable dispatch; cadence stays unchanged until a separate approval."
+
+  - "The pinned version is installed by the owner, not by a headless run. Until nvm reports it installed, the readiness gate stays blocked: status blocked, no dispatch, and the reason written on the ticket."
 
 questions_for_owner:
   - "Resolved by owner: Node is pinned in erme2/sweegly-jobs. The plan goes on a branch with a PR. The project board move waits for approval."
