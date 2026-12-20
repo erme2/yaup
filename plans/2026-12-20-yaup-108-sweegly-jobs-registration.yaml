@@ -26,7 +26,7 @@ context:
     - "The Node.js bootstrap (package.json, lockfile, tests, dry-run) does not exist yet in sweegly-jobs."
   assumptions:
     - "'Node.js readiness for this repository only' means erme2/sweegly-jobs, which is the repo the issue registers. Yaup itself has no Node project."
-    - "Node LTS is pinned in sweegly-jobs (.nvmrc and package.json engines), so the Node version does not depend on the Mac's global install."
+    - "Owner decision: pin Node LTS in sweegly-jobs (.nvmrc and package.json engines) so the version does not depend on the Mac's global install. No pin exists today; this ticket adds it."
 
 scope:
   included:
@@ -34,7 +34,7 @@ scope:
     - "agents/efesto/prompt.md: add one scoped exception for erme2/sweegly-jobs, limited to issues and PRs labelled role: backend and agent: efesto. The owner's 'Your scope' wording stays the same for every other repo."
     - "Routing test: a non-interactive check, run in the scheduled context, that lists open issues with role: backend and agent: efesto and confirms that only the scoped repo is returned. It does not start work, and it does not dispatch the issue."
     - "sweegly-jobs (scoped to the Node bootstrap, nothing else): .nvmrc and package.json with a pinned LTS Node and npm, a synthetic-fixture test script, and a synthetic dry-run script. No AWS, no network destination, no credentials."
-    - "Registration verification: a clean worktree of the default branch under worktrees/claude/, then npm ci, npm test and the dry-run from it."
+    - "Registration verification: an isolated scratch worktree of the default branch under /private/tmp (verification only, never implementation), then npm ci, npm test and the dry-run from it."
   excluded:
     - "Any change to agent cadence (crontab.line) or launchd jobs, and running install.sh."
     - "Dispatching or picking up sweegly-jobs#1, or any ticket in the new repo."
@@ -44,7 +44,7 @@ scope:
 
 implementation_steps:
   - "Owner approves this plan by committing it to main (or the agreed branch) with approved: true."
-  - "Create worktree worktrees/claude/yaup-108 from latest main (yaup) and worktrees/claude/sweegly-jobs-108 from origin/main of erme2/sweegly-jobs. Never edit the shared checkouts under repos/."
+  - "Implement in the main checkouts, as the owner's jump on work: in /Volumes/code/yaup and in repos/sweegly-jobs, each on a branch from latest main. No worktrees/claude/ paths. Existing uncommitted changes in those checkouts are the owner's and are left alone."
   - "Register sweegly-jobs in config/repositories.yaml and check that the registry parses with the existing yaup tooling."
   - "Add the scoped Efesto exception to agents/efesto/prompt.md. Keep every other rule unchanged."
   - "In sweegly-jobs, pin Node LTS and npm, and add the synthetic test and dry-run scripts. Document them in README.md."
@@ -53,7 +53,7 @@ implementation_steps:
 
 verification_plan:
   - "bin/yaup registry check (or the repo's own registry validation) passes with sweegly-jobs listed."
-  - "A clean worktree of sweegly-jobs default branch: npm ci, npm test, and the synthetic dry-run exit 0. Record exit codes."
+  - "An isolated scratch worktree under /private/tmp of the sweegly-jobs default branch: npm ci, npm test, and the synthetic dry-run exit 0. Record exit codes."
   - "The dry-run uses only synthetic fixtures; grep the output and the scripts for AWS, ARN, and network destinations and confirm none are reached."
   - "Non-interactive run of the Efesto scope check from the scheduled context (launchd-like PATH, no interactive shell): records node -v, npm -v and the routing result."
   - "Efesto prompt diff: only the one added scoped exception changes; the rest of the file matches main."
