@@ -45,14 +45,18 @@ scope:
 implementation_steps:
   - "Owner approves this plan by committing it to main (or the agreed branch) with approved: true."
   - "Implement in the main checkouts, as the owner's jump on work: in /Volumes/code/yaup and in repos/sweegly-jobs, each on a branch from latest main. No worktrees/claude/ paths. Existing uncommitted changes in those checkouts are the owner's and are left alone."
-  - "Register sweegly-jobs in config/repositories.yaml and check that the registry parses with the existing yaup tooling."
+  - "Register sweegly-jobs in config/repositories.yaml and check that the registry parses: vendor/bin/phpunit tests/Repository/RegistryTest.php tests/Command/RegistryValidationTest.php, plus the parse check in verification_plan."
   - "Add the scoped Efesto exception to agents/efesto/prompt.md. Keep every other rule unchanged."
   - "In sweegly-jobs, pin Node LTS and npm, and add the synthetic test and dry-run scripts. Document them in README.md."
   - "Verify Node and npm resolve in a non-interactive shell (env -i with PATH set to the launchd PATH from agents/efesto/run.sh)."
+  - "Read-only Git check in the same non-interactive context: env -i HOME=$HOME PATH=<launchd PATH> GIT_TERMINAL_PROMPT=0 git -C repos/sweegly-jobs ls-remote --exit-code origin HEAD. Record the exit code only; no credentials or remote details in the output."
   - "Routing test: run the scoped issue query in the same non-interactive context, and confirm that a role: backend + agent: efesto issue in sweegly-jobs is listed and that nothing else is picked up."
 
 verification_plan:
-  - "bin/yaup registry check (or the repo's own registry validation) passes with sweegly-jobs listed."
+  - "vendor/bin/phpunit tests/Repository/RegistryTest.php tests/Command/RegistryValidationTest.php exits 0 (the registry parser and its validation)."
+  - |
+    Parse check, run from the yaup root. It prints one line: the sweegly-jobs path and remote.
+    php -r 'require "vendor/autoload.php"; $d = Symfony\Component\Yaml\Yaml::parseFile("config/repositories.yaml"); foreach ($d["repositories"] as $r) { if ($r["name"] === "sweegly-jobs") { echo $r["path"], " ", $r["remote"], "\n"; } }'
   - "An isolated scratch worktree under /private/tmp of the sweegly-jobs default branch: npm ci, npm test, and the synthetic dry-run exit 0. Record exit codes."
   - "The dry-run uses only synthetic fixtures; grep the output and the scripts for AWS, ARN, and network destinations and confirm none are reached."
   - "Non-interactive run of the Efesto scope check from the scheduled context (launchd-like PATH, no interactive shell): records node -v, npm -v and the routing result."
