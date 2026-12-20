@@ -1,18 +1,15 @@
 schema_version: 1
 id: 2026-12-18-pane-246-list-member-roles
 title: "feature: owner-only membership changes, leave own membership and ownership handover in Pane (erme2/Pane#246)"
-status: draft
+status: approved
 
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-20T09:23:15Z'
   approval_commit: null
   approval_note: >
-    Drafted by Efesto on 2026-12-18 after the owner's comment on erme2/Pane#246 (Efesto may draft a
-    Pane-only Git-backed plan; when the owner leaves a shared list, promote the remaining editor and
-    transfer creator ownership through a dedicated endpoint). Nothing is implemented until this file is
-    approved and committed.
+    Approved by Arduino Di Giosia (erme2) on 2026-12-20 for local implementation and validation only using isolated test data. This does not approve deployment, public rollout, real-account smoke testing, or unrelated tickets. The erme2/sweegly#41 report/block release gate remains in place.
 
 context:
   summary: >
