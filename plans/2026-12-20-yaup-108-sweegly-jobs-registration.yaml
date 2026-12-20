@@ -58,6 +58,7 @@ implementation_steps:
     If that version is not installed, it fails and names the missing version; it never installs one. Efesto's
     routing and run steps for sweegly-jobs call this wrapper, not the nvm default that agents/efesto/run.sh puts on PATH.
     The owner installs the pinned version (nvm install <version>) before the readiness gate is passed.
+    Pinned version: 26.15.1 (current Node LTS "Lithium", released 17 Dec 2026, per nodejs.org/dist/index.json). The owner runs nvm install 26.15.1 before the gate is passed.
 
 verification_plan:
   - "vendor/bin/phpunit tests/Repository/RegistryTest.php tests/Command/RegistryValidationTest.php exits 0 (the registry parser and its validation)."
