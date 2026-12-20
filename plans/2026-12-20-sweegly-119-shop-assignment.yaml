@@ -1,0 +1,61 @@
+schema_version: 1
+id: 2026-12-20-sweegly-119-shop-assignment
+title: "feature: optional shop assignment on shopping list items (erme2/sweegly#119)"
+status: approved
+
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-20T09:34:23Z'
+  approval_commit: null
+  approval_note: >
+    The owner approved the data-only scope and local tests, including checking
+    that read-only access does not permit setting or clearing the assignment.
+    This is not approval to modify sharing rules, change credentials or deploy.
+
+context:
+  summary: >
+    Add an optional shop to list items for the future By store UI in Sweegly #102.
+    The shops catalogue already exists. Keep the schema and map in Sweegly and
+    reuse Pane's current CRUD and access contract.
+  assumptions:
+    - "Before coding, pin Pane and Sweegly refs and inspect the actual access configuration."
+    - "Pane #246 is not a prerequisite for the additive schema/map slice; verify read-only behavior against a role-enabled local fixture or supported ref. Do not assume this test proves shared-list enforcement on other refs or deployments."
+
+scope:
+  included:
+    - "Add a new migration for a nullable indexed list_items.shop_id referencing shops; existing rows keep null. Do not rewrite migrations."
+    - "Update the Sweegly list-item map to expose the optional field for read, set and explicit clear. Document unassigned behavior."
+    - "Test catalogue and list-item permissions with synthetic fixtures on an isolated, disposable stack."
+  excluded:
+    - "Changes to Pane sharing rules, grants, or shop management permissions."
+    - "Expo/Latte UI, auto-assignment, price recommendations and routing."
+    - "Writes to shared dev or production, deployment and runner credential changes."
+  files:
+    - data/migrations/
+    - data/maps/sweegly.json
+    - data/tests/
+
+implementation_steps:
+  - "Before dispatch, verify this plan is on main and origin/main is discoverable non-interactively under the same scheduled-runner context; do not infer runner readiness from interactive success."
+  - "Add migration and map with compatibility tests for fresh install, upgrade and a repeat installer run."
+  - "Smoke the list-item CRUD with authorized writes and denied writes, and check catalogue permissions. Record pinned refs and clean up test containers and volumes."
+
+verification_plan:
+  - "Run bash data/tests/migrate_test.sh and bash data/tests/maps_test.sh."
+  - "On a disposable Pane stack, an authorized list editor can set/read/clear a valid shop; a shop without coordinates or postcode remains valid, and an invalid shop ID leaves the row unchanged."
+  - "An unauthorized non-member cannot read or modify the assignment; a read-only member in a role-enabled fixture cannot set or clear it. Verify denied writes leave data unchanged and document the fixture, not a rollout claim."
+  - "A signed-in normal member can read shops but cannot create/edit/delete them; confirm an authorized admin can manage shops without expanding grants."
+
+risks:
+  - "Scheduled fetch failure is a distinct dispatch blocker; leave the issue blocked until verified."
+  - "Preserve existing authorization; any missing shared-list enforcement belongs to Pane #246, not a grant or fix in this ticket."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
