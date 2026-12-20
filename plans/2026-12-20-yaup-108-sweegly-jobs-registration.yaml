@@ -1,0 +1,76 @@
+schema_version: 1
+id: 2026-12-20-yaup-108-sweegly-jobs-registration
+title: "feature: register erme2/sweegly-jobs for backend agent dispatch (erme2/yaup#108)"
+status: pending_approval
+
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+  approval_note: >
+    Awaiting owner approval in Git. Not approval for AWS changes, schedules,
+    dispatch into sweegly-jobs, production credentials or enabling the new repo
+    for agent pickup.
+
+context:
+  summary: >
+    Register the private erme2/sweegly-jobs repository in Yaup so backend jobs can
+    be routed for Efesto (role: backend + agent: efesto), with an explicit scope and
+    no access to other repositories. Unblocks erme2/sweegly-jobs#1, but only after
+    the scoped route is reviewed.
+  current_state:
+    - "repos/sweegly-jobs exists as a checkout on main at 9086a4c (README only: 'Initialize Sweegly Jobs documentation'), clean, origin git@github.com:erme2/sweegly-jobs.git."
+    - "config/repositories.yaml does not list sweegly-jobs."
+    - "agents/efesto/prompt.md scopes Efesto to pane, sweegly-data, deploy, plus labelled exceptions in sweegly and omango. Nothing covers sweegly-jobs."
+    - "The Node.js bootstrap (package.json, lockfile, tests, dry-run) does not exist yet in sweegly-jobs."
+  assumptions:
+    - "'Node.js readiness for this repository only' means erme2/sweegly-jobs, which is the repo the issue registers. Yaup itself has no Node project."
+    - "Node LTS is pinned in sweegly-jobs (.nvmrc and package.json engines), so the Node version does not depend on the Mac's global install."
+
+scope:
+  included:
+    - "config/repositories.yaml: add sweegly-jobs with path repos/sweegly-jobs and its remote, same shape as the other entries."
+    - "agents/efesto/prompt.md: add one scoped exception for erme2/sweegly-jobs, limited to issues and PRs labelled role: backend and agent: efesto. The owner's 'Your scope' wording stays the same for every other repo."
+    - "Routing test: a non-interactive check, run in the scheduled context, that lists open issues with role: backend and agent: efesto and confirms that only the scoped repo is returned. It does not start work, and it does not dispatch the issue."
+    - "sweegly-jobs (scoped to the Node bootstrap, nothing else): .nvmrc and package.json with a pinned LTS Node and npm, a synthetic-fixture test script, and a synthetic dry-run script. No AWS, no network destination, no credentials."
+    - "Registration verification: a clean worktree of the default branch under worktrees/claude/, then npm ci, npm test and the dry-run from it."
+  excluded:
+    - "Any change to agent cadence (crontab.line) or launchd jobs, and running install.sh."
+    - "Dispatching or picking up sweegly-jobs#1, or any ticket in the new repo."
+    - "AWS provisioning, Lambda, schedules, production or dev credentials, or writes to shared environments."
+    - "Pane, Latte, Sweegly, deploy, and Omango code; existing PHP and SQL paths in any repo."
+    - "Board moves and GitHub label changes until this plan is approved."
+
+implementation_steps:
+  - "Owner approves this plan by committing it to main (or the agreed branch) with approved: true."
+  - "Create worktree worktrees/claude/yaup-108 from latest main (yaup) and worktrees/claude/sweegly-jobs-108 from origin/main of erme2/sweegly-jobs. Never edit the shared checkouts under repos/."
+  - "Register sweegly-jobs in config/repositories.yaml and check that the registry parses with the existing yaup tooling."
+  - "Add the scoped Efesto exception to agents/efesto/prompt.md. Keep every other rule unchanged."
+  - "In sweegly-jobs, pin Node LTS and npm, and add the synthetic test and dry-run scripts. Document them in README.md."
+  - "Verify Node and npm resolve in a non-interactive shell (env -i with PATH set to the launchd PATH from agents/efesto/run.sh)."
+  - "Routing test: run the scoped issue query in the same non-interactive context, and confirm that a role: backend + agent: efesto issue in sweegly-jobs is listed and that nothing else is picked up."
+
+verification_plan:
+  - "bin/yaup registry check (or the repo's own registry validation) passes with sweegly-jobs listed."
+  - "A clean worktree of sweegly-jobs default branch: npm ci, npm test, and the synthetic dry-run exit 0. Record exit codes."
+  - "The dry-run uses only synthetic fixtures; grep the output and the scripts for AWS, ARN, and network destinations and confirm none are reached."
+  - "Non-interactive run of the Efesto scope check from the scheduled context (launchd-like PATH, no interactive shell): records node -v, npm -v and the routing result."
+  - "Efesto prompt diff: only the one added scoped exception changes; the rest of the file matches main."
+  - "Pane and sweegly-data PHP and SQL paths are not touched (git diff --stat shows no changes there)."
+
+risks:
+  - "Routing: an overly broad exception could let Efesto pick tickets in sweegly-jobs without the label. Mitigation: require both role: backend and agent: efesto in the rule text and in the test."
+  - "A non-interactive PATH may not find the pinned Node. Mitigation: verify it in the launchd-like context before anything is dispatched."
+  - "Registering the repo does not enable dispatch; cadence stays unchanged until a separate approval."
+
+questions_for_owner:
+  - "Resolved by owner: Node is pinned in erme2/sweegly-jobs. The plan goes on a branch with a PR. The project board move waits for approval."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
