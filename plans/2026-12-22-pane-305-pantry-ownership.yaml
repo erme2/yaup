@@ -1,0 +1,61 @@
+schema_version: 1
+id: 2026-12-22-pane-305-pantry-ownership
+title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
+status: approved
+
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-22T08:59:54Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved the local-only scope in the private project conversation:
+    add ownership rules for pantry settings and sections, then test with two distinct
+    ordinary synthetic accounts against the exact Sweegly PR #143 data on a disposable
+    stack. No deployment or shared-environment changes were approved.
+
+context:
+  summary: >
+    Pane's default denies regular members access to the private pantry settings and
+    sections from Sweegly #129. Add the existing owner-access rule for those two
+    tables only; keep deny-by-default behavior elsewhere.
+  assumptions:
+    - "The approved Sweegly data revision is PR #143 head a24b7964a37f633f558d58b989748b46b721b551. Record the Pane, Sweegly and Deploy revisions used."
+    - "The stock test-session command reuses one identity per role. Seed two distinct ordinary synthetic identities and verify their IDs differ. No admin bypass."
+
+scope:
+  included:
+    - "Add existing owner rules keyed by membership_id for pantry_settings and pantry_sections in Pane config/pane_access.php."
+    - "Add focused Pane regression tests for own-row access, cross-member denial and denied ownership reassignment, using synthetic data."
+    - "Run the local disposable Pane/Sweegly smoke against the pinned Sweegly data and record its results on the implementation PR."
+  excluded:
+    - "New access mechanisms, public or wider grants, changes to other resources, app schema/maps in Pane, stock and UI changes."
+    - "Deployment, production, shared dev, real accounts or data, live credentials, native builds, and changes to branch protection."
+  files:
+    - config/pane_access.php
+    - tests/Feature/
+
+implementation_steps:
+  - "Confirm this approved plan is on Yaup main before implementation dispatch. Pin Pane, Deploy, and the approved Sweegly #143 data revision."
+  - "Reuse the existing membership_id owner mechanism for only the two pantry maps. Keep schema, migrations and maps in Sweegly."
+  - "Use isolated, signed-in synthetic fixtures for each ordinary member; run the focused tests and disposable stack verification without touching a shared environment."
+
+verification_plan:
+  - "Show each member can read and update their own settings and create, list, rename, reorder and delete their own empty sections."
+  - "First enable creates default sections once, repeat enable does not duplicate them, and disabling preserves sections."
+  - "Member A cannot list, read, edit or delete member B's rows or assign writes to B on create/update, and vice versa. Verify affected rows remain unchanged after denied writes."
+  - "Record the exact refs, test commands, positive/negative outcomes and unsupported checks. Remove only the test project's containers and volumes."
+
+risks:
+  - "One synthetic identity reused for two sessions proves no isolation; assert distinct ordinary members."
+  - "If the pinned Sweegly data contract changes materially or the existing owner rule cannot support it, stop for review instead of expanding access."
+  - "No merge or release authorization is implied by the local-only plan."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
