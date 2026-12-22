@@ -1,12 +1,12 @@
 schema_version: 1
 id: 2026-12-22-pane-305-pantry-ownership
 title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
-status: proposed
+status: approved
 
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: 12:10 UTC on Tuesday 22 December 2026
   approval_commit: null
   approval_note: >
     Pending an explicit owner-authored approval commit in Git. Merge alone does not
