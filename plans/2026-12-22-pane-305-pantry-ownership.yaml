@@ -1,18 +1,17 @@
 schema_version: 1
 id: 2026-12-22-pane-305-pantry-ownership
 title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
-status: approved
+status: proposed
 
 approval:
-  approved: true
-  approver: erme2
-  approved_at: '2026-12-22T08:59:54Z'
+  approved: false
+  approver: null
+  approved_at: null
   approval_commit: null
   approval_note: >
-    Arduino approved the local-only scope in the private project conversation:
-    add ownership rules for pantry settings and sections, then test with two distinct
-    ordinary synthetic accounts against the exact Sweegly PR #143 data on a disposable
-    stack. No deployment or shared-environment changes were approved.
+    Pending an explicit owner-authored approval commit in Git. Merge alone does not
+    approve a proposed plan. Approval covers local implementation and validation only;
+    no deployment or shared-environment changes.
 
 context:
   summary: >
@@ -36,7 +35,8 @@ scope:
     - tests/Feature/
 
 implementation_steps:
-  - "Confirm this approved plan is on Yaup main before implementation dispatch. Pin Pane, Deploy, and the approved Sweegly #143 data revision."
+  - "Confirm the owner has committed approval of this plan and that the approved version is on Yaup main before implementation dispatch. Pin Pane, Deploy, and the approved Sweegly data revision."
+  - "Before dispatch, check whether Sweegly #143 has moved or merged. If so, compare the pantry migration and map entries with the original pin and record the exact replacement SHA only if the relevant data contract is unchanged. If it changed materially, stop and get a new owner approval in Git."
   - "Reuse the existing membership_id owner mechanism for only the two pantry maps. Keep schema, migrations and maps in Sweegly."
   - "Use isolated, signed-in synthetic fixtures for each ordinary member; run the focused tests and disposable stack verification without touching a shared environment."
 
