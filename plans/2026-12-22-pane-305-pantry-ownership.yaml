@@ -56,6 +56,7 @@ completion:
   summary: null
   changed_files: []
   validation_results: []
-  deviations: []
+  deviations:
+    - "Sweegly #143 moved before dispatch: the pinned Sweegly data revision is now b7d6672eec495dc1aae978862509ecc21d8f60b0 (replacing a24b7964a37f633f558d58b989748b46b721b551), a merge of Sweegly main into the PR. The pantry migration's SQL is unchanged; only its version moved from 20261220100001 to 20261220100002, because the starter catalogue seed on main took that version. The map entries in data/maps/sweegly.json are unchanged. The data contract is the same, so no new approval is needed."
   unresolved_risks: []
   next_steps: []
