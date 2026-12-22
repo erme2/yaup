@@ -1,18 +1,18 @@
 schema_version: 1
 id: 2026-12-22-pane-305-pantry-ownership
 title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
-status: proposed
+status: approved
 
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-22T19:16:33Z'
   approval_commit: null
   approval_note: >
-    Pending a new owner-authored approval commit in Git: the scope now includes an explicit
-    owner stamp option in Pane (Pane#306 review 6464786322). The first approval was at
-    '2026-12-22T12:10:00Z' in da37976. Approval covers local implementation and validation
-    only; no deployment or shared-environment changes.
+    Approved by the owner (erme2) in chat; Claude made this commit at the owner's request
+    because the owner was away from a keyboard. The approval covers only local implementation
+    of the Pantry owner-stamp fix on Pane #306 and testing in a disposable local Pane/Sweegly
+    stack with synthetic users. No deployment, release, merge, or shared-environment changes.
 
 context:
   summary: >
