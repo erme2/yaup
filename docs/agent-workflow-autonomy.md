@@ -84,7 +84,7 @@ The owner separately authorizes **Athena's scheduled runs** to do the same forma
 
 ## Scheduled merges by Efesto and Dioniso
 
-The owner separately authorizes Efesto and Dioniso to merge their own agent-labelled PRs within their configured repositories after Athena (`sweegly`) formally approves the exact current head against the current base. Require an open non-draft conflict-free PR, no pending changes request or unresolved actionable discussion, and satisfied required checks and GitHub protections. Re-check the current head/base before merging, use the normal merge-commit action with an expected head, and confirm the resulting merge. Do not enable auto-merge, delete branches, use an admin override, or bypass a blocked check, including a billing-only check that GitHub still requires. A comment or stale approval is not enough. Athena does not merge; other agents do not inherit this authorization.
+The owner separately authorizes Efesto and Dioniso to merge their own agent-labelled PRs within their configured repositories after Athena (`sweegly`) formally approves the exact current head against the current base. Require an open non-draft conflict-free PR, no pending changes-requested review or unresolved actionable discussion, and satisfied required checks and GitHub protections. Re-check the current head/base before merging, use the normal merge-commit action with an expected head, and confirm the resulting merge. Do not enable auto-merge, delete branches, use an admin override, or bypass a blocked check, including a billing-only check that GitHub still requires. A comment or stale approval is not enough. Athena does not merge; other agents do not inherit this authorization.
 
 ## `L8P`
 
