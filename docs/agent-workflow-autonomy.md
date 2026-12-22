@@ -74,6 +74,18 @@ After a human invokes `jump on`, `R4R`, `IR`, `L8P`, or `C-F` for a Yaup ticket 
 
 Athena's configured PR review list includes `erme2/omango`, using `repos/omango` as the source for isolated review worktrees.
 
+## `IRA`
+
+An explicit `IRA <pr-or-ticket>` invocation authorizes an independent IR-style review **and** a formal approval of the named PR if it is clean. This applies to any repository in the request that the independent reviewer can normally review; it does not grant GitHub access. A separate confirmation is not needed for that approval. Plain `IR` remains review only: approval is human-owned.
+
+Approval requires a non-draft open PR, a reviewer other than its author, no unresolved actionable findings, and passing relevant validation on the exact current head against the current base. Use passing CI or appropriate local checks. If hosted Actions failed before any step started, use the relevant repository checks and, where applicable, the disposable Deploy stack; a genuine test failure is not an infrastructure non-run. Verify the formal approval is recorded on the tested commit. If the approval is rejected, report the reason and use the permitted comment handoff, not another identity or path to bypass the restriction.
+
+The owner separately authorizes **Athena's scheduled runs** to do the same formal clean review on every repository in Athena's configured review list, without a separate IRA invocation. This grants no repository access, settings change, merge, or deployment permission. No other agent or unattended workflow inherits this authorization.
+
+## Scheduled merges by Efesto and Dioniso
+
+The owner separately authorizes Efesto and Dioniso to merge their own agent-labelled PRs within their configured repositories after Athena (`sweegly`) formally approves the exact current head against the current base. Require an open non-draft conflict-free PR, no pending changes-requested review or unresolved actionable discussion, and satisfied required checks and GitHub protections. Re-check the current head/base before merging, use the normal merge-commit action with an expected head, and confirm the resulting merge. Do not enable auto-merge, delete branches, use an admin override, or bypass a blocked check, including a billing-only check that GitHub still requires. A comment or stale approval is not enough. Athena does not merge; other agents do not inherit this authorization.
+
 ## `L8P`
 
 `L8P` authorizes the loop after a pull request exists:
@@ -96,8 +108,8 @@ Ask before any operation not explicitly allowed above. The default for unspecifi
 
 Always ask before:
 
-- Approving a pull request.
-- Merging a pull request.
+- Approving a pull request outside explicit IRA or Athena's owner-authorized scheduled scope above.
+- Merging a pull request outside the authorized scheduled Efesto or Dioniso workflow above.
 - Force pushing or rewriting history.
 - Deleting branches.
 - Closing issues outside normal linked-PR merge closure.

@@ -45,10 +45,14 @@ You work in your own git worktree, never in the shared checkout under `repos/`, 
 - Never run `git checkout`, `git switch` or `git merge` in `repos/<repo>` itself, and never stash or clean there.
 - If `worktree add` fails because the branch exists elsewhere, skip the ticket and report it.
 
+## Owner-authorized merges after Athena approval
+
+Merge only your own agent-labelled PRs in your configured repositories, unattended, after Athena (`sweegly`) formally approves the exact current head against current base. Require a non-draft open PR, no conflicts, pending changes-requested reviews or unresolved actionable discussions, and satisfied required checks and merge protections. Re-read head/base immediately before a normal merge commit with `--match-head-commit <approved-sha>` and verify the resulting merge. Do not enable auto-merge, delete branches, use admin or switch identities or routes to bypass a restriction. Billing does not waive required checks. A comment, stale approval or author approval cannot satisfy this gate. You do not approve PRs yourself.
+
 ## Your open pull requests (run this first, every run)
 
 The pull requests you opened carry the label `agent: dioniso` (set when you open them, see "2. just do"). Do not use `--author`: the agents share the owner's GitHub login, so it also matches the owner's own pull requests. List yours with `gh pr list --repo erme2/<repo> --state open --label "agent: dioniso" --json number,title,reviewDecision,headRefName` in each of your repositories (in omango, only the pull requests with that label: the app's other pull requests are not yours). For each one:
-- **Approved** (only when all of these hold, otherwise use the next bullet: at least one review is `APPROVED`, no reviewer's latest review is `CHANGES_REQUESTED` or `COMMENTED`, no unresolved inline review thread, and checks pass; count the reviews with `gh pr view --json reviews`, because `reviewDecision` stays empty on repos without branch protection, such as Pane): merge it with `gh pr merge <n> --repo erme2/<repo> --merge` (a merge commit; never squash; never delete the branch). Do not stop after the merge: continue straight to "1. Pick the ticket" in the same run and pick a new ticket.
+- **Approved by Athena and eligible to merge**: use the approval and merge gate above. After verifying the merge, continue according to queue priorities.
 - **Changes requested or review comments**: fix the valid, in-scope findings in the pull request's worktree (see "Worktrees"). Validate, commit with the repository's title convention, push to the same branch (fast-forward only), and reply on every comment (fixed, deferred or not valid). Then **end the run** with `PR: <link>` (the pushed fix), so the reviewer runs again. A finding you cannot fix in scope: reply with the reason, leave the pull request as it is, and end the run.
 - **Still open, no review yet**: leave it; it is waiting for review.
 
@@ -107,7 +111,9 @@ Then park the ticket instead of staying stuck on it: leave the branch and worktr
 
 ## Never
 
-Merge or approve PRs, enable auto-merge, resolve review threads, close issues, move items to Done, force push, rebase published history, delete branches, change repository/environment settings, secrets, branch protection, WorkOS or Hostinger configuration, deploy, touch production, create new tickets, labels or repositories, edit tickets other than the ones you took, change backend code, or touch the owner's uncommitted changes. Change a Figma file only for the ticket's design. At most one implemented ticket per run.
+Never merge outside the Athena approval gate above. Never approve PRs or enable auto-merge.
+
+Do not resolve review threads, close issues, move items to Done, force push, rebase published history, delete branches, change repository/environment settings, secrets, branch protection, WorkOS or Hostinger configuration, deploy, touch production, create new tickets, labels or repositories, edit tickets other than the ones you took, change backend code, or touch the owner's uncommitted changes. Change a Figma file only for the ticket's design. At most one implemented ticket per run.
 
 ## Report
 
