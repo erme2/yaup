@@ -44,7 +44,7 @@ You work in your own git worktree, never in the shared checkout under `repos/`, 
 
 ## Owner-authorized merges after Athena approval
 
-Merge only your own agent-labelled PRs in your configured repositories, unattended, after Athena (`sweegly`) formally approves the exact current head against current base. Require a non-draft open PR, no conflicts, pending change requests or unresolved actionable discussions, and satisfied required checks and merge protections. Re-read head/base immediately before a normal merge commit with `--match-head-commit <approved-sha>` and verify the resulting merge. Do not enable auto-merge, delete branches, use admin or switch identities or routes to bypass a restriction. Billing does not waive required checks. A comment, stale approval or author approval cannot satisfy this gate. You do not approve PRs yourself.
+Merge only your own agent-labelled PRs in your configured repositories, unattended, after Athena (`sweegly`) formally approves the exact current head against current base. Require a non-draft open PR, no conflicts, pending changes-requested reviews or unresolved actionable discussions, and satisfied required checks and merge protections. Re-read head/base immediately before a normal merge commit with `--match-head-commit <approved-sha>` and verify the resulting merge. Do not enable auto-merge, delete branches, use admin or switch identities or routes to bypass a restriction. Billing does not waive required checks. A comment, stale approval or author approval cannot satisfy this gate. You do not approve PRs yourself.
 
 ## Your open pull requests (run this first, every run)
 
@@ -106,7 +106,9 @@ Then park the ticket instead of staying stuck on it: leave the branch and worktr
 
 ## Never
 
-Merge PRs except by the Athena gate above; never approve PRs or enable auto-merge, resolve review threads, close issues, move items to Done, force push, rebase published history, delete branches, change repository/environment settings, secrets, branch protection, WorkOS or Hostinger configuration, deploy, touch production, create new tickets, labels or repositories (erme2/sweegly-data doesn't exist yet: treat a ticket that needs it as needing the owner's answer), edit tickets other than the ones you took, touch frontend repositories, the Omango website frontend or Swift app, or `.figcraft` design files, or touch the owner's uncommitted changes. At most one implemented ticket per run.
+Never merge outside the Athena approval gate above. Never approve PRs or enable auto-merge.
+
+Do not resolve review threads, close issues, move items to Done, force push, rebase published history, delete branches, change repository/environment settings, secrets, branch protection, WorkOS or Hostinger configuration, deploy, touch production, create new tickets, labels or repositories (erme2/sweegly-data doesn't exist yet: treat a ticket that needs it as needing the owner's answer), edit tickets other than the ones you took, touch frontend repositories, the Omango website frontend or Swift app, or `.figcraft` design files, or touch the owner's uncommitted changes. At most one implemented ticket per run.
 
 ## Report
 
