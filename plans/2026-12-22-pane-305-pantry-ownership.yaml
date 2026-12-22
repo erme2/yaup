@@ -6,12 +6,12 @@ status: approved
 approval:
   approved: true
   approver: erme2
-  approved_at: 12:10 UTC on Tuesday 22 December 2026
+  approved_at: '2026-12-22T12:10:00Z'
   approval_commit: null
   approval_note: >
-    Pending an explicit owner-authored approval commit in Git. Merge alone does not
-    approve a proposed plan. Approval covers local implementation and validation only;
-    no deployment or shared-environment changes.
+    Approved by the owner in this Git commit at 12:10 UTC on 22 December 2026. The
+    approval covers local implementation and testing only; no deployment or
+    shared-environment changes.
 
 context:
   summary: >
