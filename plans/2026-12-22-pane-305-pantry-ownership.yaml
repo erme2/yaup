@@ -1,17 +1,18 @@
 schema_version: 1
 id: 2026-12-22-pane-305-pantry-ownership
 title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
-status: approved
+status: proposed
 
 approval:
-  approved: true
-  approver: erme2
-  approved_at: '2026-12-22T12:10:00Z'
+  approved: false
+  approver: null
+  approved_at: null
   approval_commit: null
   approval_note: >
-    Approved by the owner in this Git commit at 12:10 UTC on 22 December 2026. The
-    approval covers local implementation and testing only; no deployment or
-    shared-environment changes.
+    Pending a new owner-authored approval commit in Git: the scope now includes an explicit
+    owner stamp option in Pane (Pane#306 review 6464786322). The first approval was at
+    '2026-12-22T12:10:00Z' in da37976. Approval covers local implementation and validation
+    only; no deployment or shared-environment changes.
 
 context:
   summary: >
@@ -25,25 +26,32 @@ context:
 scope:
   included:
     - "Add existing owner rules keyed by membership_id for pantry_settings and pantry_sections in Pane config/pane_access.php."
+    - "Add an explicit `stamp` option to Pane's `owner` rule (true or false, default false), and set it only on the pantry_settings and pantry_sections rules. With `stamp`, Pane sets the owner column of a new row from the session, whatever the client sent, as it already does for owner rules with `member_of`. Updates still refuse a change of owner, and rules without `stamp` behave as before."
     - "Add focused Pane regression tests for own-row access, cross-member denial and denied ownership reassignment, using synthetic data."
     - "Run the local disposable Pane/Sweegly smoke against the pinned Sweegly data and record its results on the implementation PR."
   excluded:
-    - "New access mechanisms, public or wider grants, changes to other resources, app schema/maps in Pane, stock and UI changes."
+    - "Access mechanisms other than the `stamp` option, public or wider grants, changes to other resources, app schema/maps in Pane, stock and UI changes."
     - "Deployment, production, shared dev, real accounts or data, live credentials, native builds, and changes to branch protection."
   files:
     - config/pane_access.php
+    - app/Support/Maps/OwnerScope.php
+    - app/Services/AppMaps.php
     - tests/Feature/
+    - tests/Unit/
 
 implementation_steps:
   - "Confirm the owner has committed approval of this plan and that the approved version is on Yaup main before implementation dispatch. Pin Pane, Deploy, and the approved Sweegly data revision."
   - "Before dispatch, check whether Sweegly #143 has moved or merged. If so, compare the pantry migration and map entries with the original pin and record the exact replacement SHA only if the relevant data contract is unchanged. If it changed materially, stop and get a new owner approval in Git."
   - "Reuse the existing membership_id owner mechanism for only the two pantry maps. Keep schema, migrations and maps in Sweegly."
+  - "Add `stamp` to the owner rule: AppMaps reads it (strictly a boolean; any other value fails closed with a 500 like other bad rules) and OwnerScope::withStamp() fills the owner column when it is set or when `member_of` is set. Keep the comment in config/pane_access.php in line with the behaviour."
   - "Use isolated, signed-in synthetic fixtures for each ordinary member; run the focused tests and disposable stack verification without touching a shared environment."
 
 verification_plan:
   - "Show each member can read and update their own settings and create, list, rename, reorder and delete their own empty sections."
   - "First enable creates default sections once, repeat enable does not duplicate them, and disabling preserves sections."
-  - "Member A cannot list, read, edit or delete member B's rows or assign writes to B on create/update, and vice versa. Verify affected rows remain unchanged after denied writes."
+  - "Creating settings and a section without membership_id succeeds and stores the signed-in member's uuid; a create that names member B is stored as member A's."
+  - "Member A cannot list, read, edit or delete member B's rows or give a row to B on update, and vice versa. Verify affected rows remain unchanged after denied writes."
+  - "An owner rule without `stamp` (member_blocks aside, which has `member_of`) still refuses a create without the owner column, and a non-boolean `stamp` fails closed."
   - "Record the exact refs, test commands, positive/negative outcomes and unsupported checks. Remove only the test project's containers and volumes."
 
 risks:
