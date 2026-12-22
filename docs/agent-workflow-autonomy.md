@@ -74,6 +74,14 @@ After a human invokes `jump on`, `R4R`, `IR`, `L8P`, or `C-F` for a Yaup ticket 
 
 Athena's configured PR review list includes `erme2/omango`, using `repos/omango` as the source for isolated review worktrees.
 
+## `IRA`
+
+An explicit `IRA <pr-or-ticket>` invocation authorizes an independent IR-style review **and** a formal approval of the named PR if it is clean. This applies to any repository in the request that the independent reviewer can normally review; it does not grant GitHub access. A separate confirmation is not needed for that approval. Plain `IR` remains review only: approval is human-owned.
+
+Approval requires a non-draft open PR, a reviewer other than its author, no unresolved actionable findings, and passing relevant validation on the exact current head against the current base. Use passing CI or appropriate local checks. If hosted Actions failed before any step started, use the relevant repository checks and, where applicable, the disposable Deploy stack; a genuine test failure is not an infrastructure non-run. Verify the formal approval is recorded on the tested commit. If the approval is rejected, report the reason and use the permitted comment handoff, not another identity or path to bypass the restriction.
+
+The owner separately authorizes **Athena's scheduled runs** to do the same formal clean review on every repository in Athena's configured review list, without a separate IRA invocation. This grants no repository access, settings change, merge, or deployment permission. No other agent or unattended workflow inherits this authorization.
+
 ## `L8P`
 
 `L8P` authorizes the loop after a pull request exists:
@@ -96,7 +104,7 @@ Ask before any operation not explicitly allowed above. The default for unspecifi
 
 Always ask before:
 
-- Approving a pull request.
+- Approving a pull request outside explicit IRA or Athena's owner-authorized scheduled scope above.
 - Merging a pull request.
 - Force pushing or rewriting history.
 - Deleting branches.
