@@ -17,7 +17,7 @@ Use this skill when the user says `IR <pull-request>`, `IR <ticket>`, or asks fo
    - PR title, body, linked issue, branch, and base,
    - diff and relevant surrounding code,
    - tests and documentation touched by the change,
-   - CI/check status,
+   - CI/check status; when a check failed, why. If GitHub did not start it for billing, run the PR's CI locally and post the Local CI record (`playbooks/ci-billing.md`),
    - prior review comments and whether they remain valid.
 4. Run focused validation when it materially improves confidence, and broader validation when risk or scope justifies it.
 5. Post the review result on the pull request.

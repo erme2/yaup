@@ -40,7 +40,7 @@ After a human invokes `jump on`, `R4R`, `IR`, `L8P`, or `C-F` for a Yaup ticket 
 - Create or update pull requests.
 - Link the issue and include summary, validation, risks, and follow-up notes.
 - Move the project item to `In review`.
-- Check CI and report status.
+- Check CI and report status. If GitHub did not run it for billing, run the PR's CI locally and post the Local CI record (`playbooks/ci-billing.md`).
 
 `R4R` does not authorize PR approval, merging, force pushing, branch deletion, destructive filesystem commands, production access, secrets disclosure, repository settings changes, branch-protection changes, global dependency installation, or unrelated publication.
 
@@ -78,7 +78,7 @@ Athena's configured PR review list includes `erme2/omango`, using `repos/omango`
 
 An explicit `IRA <pr-or-ticket>` invocation authorizes an independent IR-style review **and** a formal approval of the named PR if it is clean. This applies to any repository in the request that the independent reviewer can normally review; it does not grant GitHub access. A separate confirmation is not needed for that approval. Plain `IR` remains review only: approval is human-owned.
 
-Approval requires a non-draft open PR, a reviewer other than its author, no unresolved actionable findings, and passing relevant validation on the exact current head against the current base. Use passing CI or appropriate local checks. If hosted Actions failed before any step started, use the relevant repository checks and, where applicable, the disposable Deploy stack; a genuine test failure is not an infrastructure non-run. Verify the formal approval is recorded on the tested commit. If the approval is rejected, report the reason and use the permitted comment handoff, not another identity or path to bypass the restriction.
+Approval requires a non-draft open PR, a reviewer other than its author, no unresolved actionable findings, and passing relevant validation on the exact current head against the current base. Use passing CI or appropriate local checks. When CI fails, check why: if GitHub did not start the job for billing, run the PR's CI locally as `playbooks/ci-billing.md` describes, post the Local CI record, and decide the approval on that result (the approval names the record). A genuine test failure is not an infrastructure non-run. Verify the formal approval is recorded on the tested commit. If the approval is rejected, report the reason and use the permitted comment handoff, not another identity or path to bypass the restriction.
 
 The owner separately authorizes **Athena's scheduled runs** to do the same formal clean review on every repository in Athena's configured review list, without a separate IRA invocation. This grants no repository access, settings change, merge, or deployment permission. No other agent or unattended workflow inherits this authorization.
 

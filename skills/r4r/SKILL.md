@@ -9,7 +9,7 @@ Use this skill when the user says `R4R`, `r4r`, or an equivalent ready-for-revie
 
 `R4R` means the human has reviewed the local working tree and explicitly delegates the GitHub publishing steps for the current ticket only.
 
-Follow `docs/agent-workflow-autonomy.md` for the allowed autonomous actions and ask-first boundaries. `R4R` authorizes staging intended files, committing, pushing, opening or updating pull requests, linking issues, creating missing labels/project entries/milestones when needed, moving the project item to `In review`, and checking CI.
+Follow `docs/agent-workflow-autonomy.md` for the allowed autonomous actions and ask-first boundaries. `R4R` authorizes staging intended files, committing, pushing, opening or updating pull requests, linking issues, creating missing labels/project entries/milestones when needed, moving the project item to `In review`, and checking CI. If GitHub did not start CI for billing, run it locally and post the Local CI record (`playbooks/ci-billing.md`).
 
 ## Workflow
 
