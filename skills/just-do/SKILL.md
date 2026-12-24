@@ -31,7 +31,7 @@ Part 2, `R4R`:
 11. Push the ticket branch.
 12. Open the pull request against `main` and link the issue (`Closes #<n>`). The body has the summary, validation results, risks and follow-ups, and ends with the attribution line required for pull requests.
 13. Move the project item to `In review`.
-14. Check the CI status for the PR and report it.
+14. Check the CI status for the PR and report it. If GitHub did not start it for billing, run the PR's CI locally per `playbooks/ci-billing.md`, post the Local CI record, and report that instead.
 15. Hand the PR to Codex for an independent review (IRA), in the background so it doesn't hold up the report:
 
     ```sh

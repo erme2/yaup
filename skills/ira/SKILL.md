@@ -15,8 +15,9 @@ IRA follows the independent review workflow in the `ir` skill, with one change: 
 2. Inspect the PR title, body, linked issue, branch, base, diff, surrounding code, tests, documentation, CI/check status, and prior comments/reviews.
 3. Run focused validation when it materially improves confidence, and broader validation when risk or scope justifies it.
 4. If there are actionable findings, post them on the PR with clear file/line context and do not approve. Do not implement fixes. Use a review action that communicates the findings; use `REQUEST_CHANGES` when changes are needed to address them, otherwise `COMMENT`.
-5. If there are no actionable findings, submit an `APPROVE` review and clearly state that there are no findings.
-6. If GitHub blocks a formal review action, post the same result as a PR comment and report that limitation.
+5. When CI failed, check why. If GitHub did not start it for billing, run the PR's CI locally and post the Local CI record (`playbooks/ci-billing.md`) before deciding; a failing local step is an actionable finding, and a step that could not run is reported.
+6. If there are no actionable findings and the checks passed (on GitHub, or locally per step 5), submit an `APPROVE` review that names the Local CI record when there is one, and clearly state that there are no findings.
+7. If GitHub blocks a formal review action, post the same result as a PR comment and report that limitation.
 
 ## Boundaries
 

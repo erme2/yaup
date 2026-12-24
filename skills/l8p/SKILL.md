@@ -26,7 +26,7 @@ If no PR can be identified, ask for the PR URL. If the local checkout is not on 
 2. Ensure the issue or PR is assigned to the human owner when possible, and keep the project item in an active review/fix status when available.
 3. Start each review cycle with an IR-style independent review:
    - Prefer an isolated worktree under `/private/tmp` for review so implementation state does not bias or disturb the review.
-   - Inspect the PR diff, surrounding code, tests, CI/check status, and prior review comments.
+   - Inspect the PR diff, surrounding code, tests, CI/check status, and prior review comments. If GitHub did not start CI for billing, run it locally per `playbooks/ci-billing.md` and post the Local CI record.
    - Do not approve the PR or merge it.
 4. If the review finds no actionable issues, stop the loop and report the clean result.
 5. If actionable findings exist:
