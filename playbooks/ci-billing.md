@@ -24,7 +24,7 @@ git -C repos/<repo> worktree add --detach /private/tmp/<repo>-<pr>-ci origin/<he
 cd /private/tmp/<repo>-<pr>-ci && git merge --no-edit origin/<base>
 ```
 
-Record both SHAs (`git rev-parse origin/<head-branch> origin/<base>`). Never run these in the owner's checkout, and remove the worktree, containers and volumes afterwards. Run each command below from the worktree root, each in its own shell (a `cd app` in one step must not carry into the next). They mirror each PR workflow on `main` as of 2026-12-24. If the workflow on the PR's base differs, follow the workflow and update this file.
+Record both SHAs (`git rev-parse origin/<head-branch> origin/<base>`). Never run these in the owner's checkout, and remove the worktree, containers and volumes afterwards. Run a repository's commands below in one shell, in order, starting from the worktree root. A step that works in a subfolder is wrapped in `( … )`, so its `cd` does not carry into the next step, while variables exported by an earlier step (such as Pane's `APP_KEY`) still reach the later ones, as they do in the workflow. They mirror each PR workflow on `main` as of 2026-12-24. If the workflow on the PR's base differs, follow the workflow and update this file.
 
 ### Pane (`.github/workflows/pr-tests.yml`, PHP 8.5)
 
@@ -52,8 +52,8 @@ MySQL only: the `locks` group, as the workflow's last step does (create `pane_lo
 ```sh
 data/tests/migrate_test.sh
 bash data/tests/maps_test.sh
-cd app && npm ci && npm test
-echo '/// <reference types="expo/types" />' > expo-env.d.ts && npx tsc --noEmit
+(cd app && npm ci && npm test)
+(cd app && echo '/// <reference types="expo/types" />' > expo-env.d.ts && npx tsc --noEmit)
 ```
 
 The workflow does not run `data/tests/schema_test.sh`. Run it as well when the PR changes `data/migrations/`, against a throwaway MariaDB container (see the script's header; it needs `dbmate`).
