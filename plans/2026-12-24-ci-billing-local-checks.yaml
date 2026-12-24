@@ -1,17 +1,17 @@
 schema_version: 1
 id: 2026-12-24-ci-billing-local-checks
 title: "chore: when GitHub Actions is blocked by billing, run the PR's CI locally before deciding on approval"
-status: pending_approval
+status: approved
 
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-24T10:24:04Z'
   approval_commit: null
   approval_note: >
-    Awaiting owner approval in Git. Covers changes to Yaup's own workflow docs, skills and
-    agent prompts only. Not approval to change merge permissions, GitHub settings, billing,
-    CI workflow files in any repository, or to deploy.
+    Approved by the owner in this Git commit. Covers changes to Yaup's own workflow docs,
+    skills and agent prompts only. Not approval to change merge permissions, GitHub settings,
+    billing, CI workflow files in any repository, or to deploy.
 
 context:
   summary: >
