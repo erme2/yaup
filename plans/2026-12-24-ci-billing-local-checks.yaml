@@ -1,0 +1,76 @@
+schema_version: 1
+id: 2026-12-24-ci-billing-local-checks
+title: "chore: when GitHub Actions is blocked by billing, run the PR's CI locally before deciding on approval"
+status: pending_approval
+
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+  approval_note: >
+    Awaiting owner approval in Git. Covers changes to Yaup's own workflow docs, skills and
+    agent prompts only. Not approval to change merge permissions, GitHub settings, billing,
+    CI workflow files in any repository, or to deploy.
+
+context:
+  summary: >
+    GitHub Actions jobs on the owner's account do not start while the account is out of
+    credits. Every PR then shows red checks that say nothing about the change, and reviewers
+    stop at "CI gave no signal" (for example erme2/sweegly#144). Owner decision (2026-12-24):
+    when CI fails, check the reason; if it is billing, run that repository's CI checks locally
+    and decide the approval on that result.
+  current_state:
+    - "docs/agent-workflow-autonomy.md and agents/athena/prompt.md already allow 'appropriate local checks' when hosted Actions never started, but do not say how to recognise a billing non-run, which checks to run, or how to record them."
+    - "skills/ira, skills/ir and skills/l8p only say to inspect CI status; skills/r4r and skills/just-do and the Efesto/Dioniso prompts say to wait for CI and report it."
+    - "A billing non-run shows as a failed job with no steps; its check-run annotation reads 'The job was not started because recent account payments have failed or your spending limit needs to be increased'."
+  assumptions:
+    - "Owner decision: merge rules are unchanged. Efesto/Dioniso keep 'billing does not waive required checks'; merges of billing-red PRs stay with the owner."
+    - "Local checks mirror each repository's PR workflow as it is on the PR's base; when a workflow changes, the playbook entry is updated in the same Yaup PR that notices it."
+
+scope:
+  included:
+    - "Add playbooks/ci-billing.md: how to tell a billing non-run from a real failure (job with zero steps plus the annotation, read with gh api repos/<owner>/<repo>/check-runs/<id>/annotations), and the per-repository list of local commands that mirror the PR workflow: Pane pr-tests.yml, Sweegly ci.yml, sweegly-home ci.yml, Latte pr-tests.yml, deploy checks.yml, Omango build.yml, Yaup ci.yml. Integration/browser jobs use the disposable Deploy stack where the workflow needs a database or browser."
+    - "Define the 'Local CI' record: a PR comment with the head and base SHAs, the merged-with-base checkout used, each command and its result, and anything not runnable locally (with reason). An approval decided on local checks cites it."
+    - "Decision rule: if CI failed for billing, run the local checks on the exact head merged with current base; approve only if they pass and the review is clean. A real failure in a local run is a real failure (for example composer audit advisories stay a merge blocker). A job that cannot be reproduced locally is listed as not verified; the reviewer decides whether the change depends on it and says so."
+    - "Point playbooks/ci-failure.md, docs/agent-workflow-autonomy.md (IRA and approval sections), skills/ira, skills/ir, skills/l8p, skills/r4r, skills/just-do and agents/athena, efesto and dioniso prompts at the new playbook: reviewers run Local CI before approving, and R4R/just-do/agents post Local CI instead of waiting on a billing-red run."
+  excluded:
+    - "Changing merge authorization or the 'billing does not waive required checks' rule for Efesto/Dioniso."
+    - "Editing any repository's .github/workflows, GitHub settings, branch protection or billing."
+    - "A new bin/yaup command; can be proposed separately if the manual playbook proves error-prone."
+  files:
+    - playbooks/ci-billing.md
+    - playbooks/ci-failure.md
+    - docs/agent-workflow-autonomy.md
+    - skills/ira/SKILL.md
+    - skills/ir/SKILL.md
+    - skills/l8p/SKILL.md
+    - skills/r4r/SKILL.md
+    - skills/just-do/SKILL.md
+    - agents/athena/prompt.md
+    - agents/efesto/prompt.md
+    - agents/dioniso/prompt.md
+
+implementation_steps:
+  - "Confirm this plan's owner approval commit is on Yaup main and bin/yaup plan:verify passes before editing."
+  - "Read each listed workflow file on main and write its local equivalent into playbooks/ci-billing.md, keeping the commands as close to the workflow as possible."
+  - "Make the doc, skill and prompt edits; keep wording consistent with the playbook and leave merge rules untouched."
+
+verification_plan:
+  - "For one repository per stack (Pane, Sweegly, deploy, Yaup), run the playbook's commands on a current PR head merged with main in a throwaway worktree and confirm they match what the workflow runs; record results."
+  - "Check a billing-blocked check run with the playbook's gh api command and confirm it identifies the billing reason; check that a real failing job is not classified as billing."
+  - "Yaup validation: composer test, composer analyse, composer format:check."
+  - "grep the edited files to confirm every reference to waiting on CI points at the playbook and no merge rule changed."
+
+risks:
+  - "Local runs can differ from Actions (OS, versions, services). The Local CI record states versions and any job not reproduced, so the approver can see the gap."
+  - "Approval on local evidence relies on the reviewer running the checks honestly; the record names exact commands and SHAs so it can be rerun."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
