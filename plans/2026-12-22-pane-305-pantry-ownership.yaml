@@ -1,7 +1,7 @@
 schema_version: 1
 id: 2026-12-22-pane-305-pantry-ownership
 title: "fix: scope Sweegly pantry settings and sections to their member (erme2/Pane#305)"
-status: approved
+status: completed
 
 approval:
   approved: true
@@ -59,11 +59,34 @@ risks:
   - "No merge or release authorization is implied by the local-only plan."
 
 completion:
-  completed_at: null
-  summary: null
-  changed_files: []
-  validation_results: []
+  completed_at: '2026-12-25T10:21:12Z'
+  summary: >
+    Pane's owner rule has a new `stamp` option (true or false, default false), set only on
+    pantry_settings and pantry_sections, both keyed by membership_id. With it Pane sets the owner
+    of a new row from the session, whatever the client sent; updates still refuse a change of
+    owner and rules without `stamp` behave as before. Implemented in erme2/Pane#306 at 31b8fcf,
+    merged as f5b695b on 2026-12-25 (closes erme2/Pane#305). The audit advisories that blocked the
+    PR were fixed separately in erme2/Pane#308 (erme2/Pane#307) and merged into #306 as a4411e7.
+  changed_files:
+    - app/Services/AppMaps.php
+    - app/Support/Maps/OwnerScope.php
+    - config/pane_access.php
+    - tests/Feature/crud/PantryOwnershipTest.php
+    - tests/Unit/Support/OwnerScopeStampTest.php
+  validation_results:
+    - "Refs: Pane 31b8fcf (PR head), Sweegly b7d6672 (the pinned #143 data), Deploy main cf229f6 (local test stack)."
+    - "Focused tests (PantryOwnershipTest, OwnerScopeStampTest, ReportsAndBlocksTest, OwnerAccessTest, PaneAccessRulesTest): 52 passed. With the app and config changes reverted, the 4 tests for the new behaviour failed."
+    - "Local CI (GitHub Actions blocked by billing, per playbooks/ci-billing.md) on 31b8fcf merged with Pane main 3ccdd89 under PHP 8.5: install, analyse, 800 tests (24 skipped), integration on mysql:8.4 and mariadb:11.4 (12 each) and the locks group (58) passed; composer audit failed on 2 advisories, kept as a separate blocker."
+    - "GitHub Actions on a4411e7 (after #308): test, integration (mysql) and integration (mariadb) passed."
+    - "Disposable stack (project yaup-pane306) with two distinct synthetic ordinary members: creates without membership_id were stamped with the signed-in member; a create naming the other member was stored as the creator's; defaults were created once and kept after disabling; own rename, reorder, list and delete worked; every cross-member read, edit and delete and every reassignment got 403, with rows unchanged. 29 of 32 checks passed; the 3 failures are listed under unresolved risks and deviations."
+    - "Cleanup: the stack's containers, volumes, network and images and the temporary worktrees were removed. No deploy, release or shared-environment change."
   deviations:
     - "Sweegly #143 moved before dispatch: the pinned Sweegly data revision is now b7d6672eec495dc1aae978862509ecc21d8f60b0 (replacing a24b7964a37f633f558d58b989748b46b721b551), a merge of Sweegly main into the PR. The pantry migration's SQL is unchanged; only its version moved from 20261220100001 to 20261220100002, because the starter catalogue seed on main took that version. The map entries in data/maps/sweegly.json are unchanged. The data contract is the same, so no new approval is needed."
-  unresolved_risks: []
-  next_steps: []
+    - "Two stack checks failed in the test harness itself (its terms call lacked an Origin header); terms acceptance is not part of this plan."
+    - "Sweegly #143 later moved again after Pane#306 merged (merge of Sweegly main and a data-model.md note, head 1821ad3); its migration and maps are unchanged since b7d6672."
+  unresolved_risks:
+    - "A second pantry_settings row for the same member is refused by the database's unique key, so no duplicate is stored, but Pane answers 500 instead of a 4xx. This is Pane's general CRUD handling of unique-key violations, which predates this plan."
+  next_steps:
+    - "Open a Pane ticket to map unique-key violations to a 4xx in generic CRUD."
+    - "Document the owner rule's `stamp` option in Pane docs/crud-authentication.md."
+    - "Members get pantry access only once a Pane release with #306 is deployed; deploying is the owner's decision."
