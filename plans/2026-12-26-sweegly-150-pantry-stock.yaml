@@ -1,0 +1,57 @@
+schema_version: 1
+id: 2026-12-26-sweegly-150-pantry-stock
+title: "feature: member-owned pantry stock (erme2/sweegly#150)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-26T10:02:55Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved the local-only schema and test plan in Dot chat on
+    26 December: private per-member stock, original units, two synthetic
+    members in Docker, and no deployment.
+
+context:
+  summary: >
+    Add an initially empty, member-owned pantry stock table and map to Sweegly.
+    Reuse the existing Pane ownership contract where supported, without
+    changing existing list or catalogue data.
+scope:
+  included:
+    - "Add an additive stock migration and Sweegly map. Store the member, section, label, optional product/category, decimal quantity, original unit, timestamps and soft deletion."
+    - "Verify that a section belongs to the same member as the stock row, with the restrictive composite membership/section relationship proposed in the draft."
+    - "Verify authenticated owner stamping and personal-data erasure, purging stock before its sections. If the existing Pane contract cannot enforce ownership, stop and document the separate Pane dependency."
+  excluded:
+    - "Pane permission changes or broadened grants, Expo UI, purchase transfers, list tick behavior, live data imports, shared-dev writes, production and deploys."
+  files:
+    - data/migrations/20261226100001_create_pantry_items.sql
+    - data/maps/sweegly.json
+    - data/docs/data-model.md
+    - data/tests/schema_test.sh
+    - data/tests/maps_test.sh
+
+implementation_steps:
+  - "Pin current Sweegly and compatible Pane revisions and inspect the existing ownership and erasure contracts."
+  - "Use additive SQL and update the map, data-model notes and focused tests. Do not expose a map unless owner stamping and same-member section enforcement are verified."
+  - "Run the install and two-member CRUD tests on disposable Deploy with synthetic data; record refs and remove temporary resources."
+
+verification_plan:
+  - "bash data/tests/migrate_test.sh"
+  - "bash data/tests/maps_test.sh"
+  - "Run data/tests/schema_test.sh with disposable database fixtures; cover fresh, upgrade and repeat installs and unchanged list/catalogue rows."
+  - "On disposable Deploy, verify initially empty stock, own CRUD, original UK pint round-trip, separation between two ordinary members, section ownership, retained stock on soft deletion, and personal-data erasure."
+  - "Run applicable README CI checks and git diff --check."
+
+risks:
+  - "If Pane rejects owner stamping or cannot enforce the relationship, keep the map unexposed and record the precise dependency."
+  - "Stock rows retained after soft deletion may prevent section deletion; verify this and document the behavior without expanding scope."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
