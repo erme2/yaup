@@ -1,0 +1,48 @@
+schema_version: 1
+id: 2026-12-26-sweegly-102-by-store
+title: "feature: choose a supermarket per list item and group by store (erme2/sweegly#102)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-26T13:22:30Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved the local Sweegly supermarket picker and By store view
+    for Dioniso, with local iOS and web validation and no deployment.
+
+context:
+  summary: >
+    Sweegly #119 merged in PR #165. The app can now use its optional shop_id
+    and the existing staff-managed shop catalogue to group real list items.
+scope:
+  included:
+    - "Read, assign, change and explicitly clear one shop per item via the existing Pane contract. Shop name and postcode disambiguate branches where available; coordinates are not required."
+    - "Add All items and By store views. Show one group per branch and Not sorted yet last. Keep existing list actions usable, add items within an open store group to that shop, and remember the view on the device."
+    - "If no shops are available, explain the empty state and keep items unassigned. Preserve existing sharing permissions and show read-only assignments without edit controls."
+  excluded:
+    - "Pane or catalogue permission changes, user-created branches, pricing suggestions, routing or location collection, remembered shop suggestions, purchase confirmation (#162), and any deployment."
+  files:
+    - app/app/
+    - app/components/
+    - app/lib/
+
+implementation_steps:
+  - "Pin current Sweegly, Pane and Deploy revisions; verify the merged shop_id migration and map on a disposable install."
+  - "Reuse the real list screen and staff-managed catalogue endpoint. Implement assignment and grouping without changing mark, add, reorder or remove semantics."
+  - "Validate against synthetic branches and ordinary member fixtures. Record local validation; authorization for deployment is separate."
+
+verification_plan:
+  - "Automated tests for grouping, empty catalogue, clearing a shop, preserving order and attaching new items to an open store group; run app tests and typecheck."
+  - "On disposable Deploy, test the web flow with two branches and an unassigned item. Assign, change and clear; reload and check persistence. Confirm shared readers see assignments but cannot change them where the supported role fixture is enabled."
+  - "Validate on local native iOS with a simulator or authorized test device. Check picker, grouped layout and core list actions. If native validation is unavailable, report it as pending, not passed."
+  - "Record tested revisions and remove temporary resources. Before any separately authorized release, confirm the target Pane install has matching migrations/maps and at least one selectable branch."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
