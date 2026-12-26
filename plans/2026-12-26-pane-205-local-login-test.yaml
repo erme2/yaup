@@ -1,0 +1,44 @@
+schema_version: 1
+id: 2026-12-26-pane-205-local-login-test
+title: "test: verify bootstrapped admin sign-in locally (erme2/Pane#205)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-26T10:52:23Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved a test-only WorkOS simulator and local HTTPS return
+    target to verify both bootstrapped admin sign-in flows. No live accounts,
+    production login changes or deployment.
+context:
+  summary: >
+    The existing disposable Deploy session helper does not exercise the
+    callback, so it cannot settle whether the bootstrapped admin saw an
+    access failure or a navigation failure.
+scope:
+  included:
+    - "Use synthetic users, a WorkOS test double confined to the test process or disposable stack, and a local HTTPS admin return target."
+    - "Exercise the actual callback handler and browser navigation for direct Sweegly sign-in and for the admin-console-initiated return."
+    - "Record status, resulting route or origin, and pinned repository references without logging credentials or callback codes."
+  excluded:
+    - "Changes to production auth, trust or access rules, any new production switch for test authentication, live WorkOS, real accounts, shared-dev writes, deploys or a product fix."
+  files:
+    - "Pane: test-only fixtures and regression coverage under tests/"
+    - "Deploy: disposable browser smoke fixtures under local/test-stack/ and tests/"
+implementation_steps:
+  - "Pin current Pane, Sweegly and Deploy revisions. Reuse an existing test seam where possible; stop and document the gap if it cannot be exercised without changing production auth."
+  - "Keep the simulator and HTTPS fixture disposable and unreachable from shared or production environments."
+  - "Separate the callback outcome from the browser destination. If a failure remains, report responsible component and evidence; propose any production fix separately."
+verification_plan:
+  - "Direct sign-in with a synthetic bootstrapped admin: verify callback status and landing on the Sweegly list."
+  - "Admin-console-initiated sign-in: verify callback status and the expected local HTTPS admin return origin."
+  - "Check the test-only fixtures cannot be selected in a normal deployment and clean up temporary containers and volumes."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
