@@ -108,6 +108,7 @@ ALLOWED=(
   "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(jq:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)"
   "Bash(touch:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(test:*)" "Bash(cd:*)" "Bash(pwd)" "Bash(date:*)"
   "Bash(export:*)" "Bash(sleep:*)" "Bash(figcraft-cli:*)"
+  "Bash(local/test-stack/browser-stack.sh:*)" "Bash(./local/test-stack/browser-stack.sh:*)" "Bash(repos/deploy/local/test-stack/browser-stack.sh:*)"
   "Skill"
   "mcp__claude_ai_Slack__slack_send_message"
   "mcp__claude_ai_Figma__whoami" "mcp__claude_ai_Figma__get_figma_skill" "mcp__claude_ai_Figma__create_session" "mcp__claude_ai_Figma__search_design_system" "mcp__claude_ai_Figma__get_libraries" "mcp__claude_ai_Figma__get_design_context" "mcp__claude_ai_Figma__get_screenshot" "mcp__claude_ai_Figma__get_metadata" "mcp__claude_ai_Figma__get_variable_defs" "mcp__claude_ai_Figma__get_code_connect_map" "mcp__claude_ai_Figma__use_figma" "mcp__claude_ai_Figma__get_comments"
