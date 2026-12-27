@@ -1,12 +1,16 @@
 schema_version: 1
 id: 2026-12-26-pane-310-pantry-items-ownership
 title: "feature: owner rule for Sweegly's pantry_items (erme2/Pane#310)"
-status: proposed
+status: approved
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-27T08:52:14Z'
   approval_commit: null
+  approval_note: >
+    The owner approved only the local Pane #310 implementation and disposable testing
+    with two synthetic members. This does not approve the promotions plan, a deployment,
+    a release, or any change in a shared environment.
 
 context:
   summary: >
