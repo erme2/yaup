@@ -102,7 +102,7 @@ cd "$WORKSPACE" || exit 1
 
 ALLOWED=(
   Read Edit Write Glob Grep
-  "Bash(git:*)" "Bash(gh:*)" "Bash(php:*)" "Bash(composer:*)" "Bash(vendor/bin/*)" "Bash(./bash/*)" "Bash(./data/tests/*)" "Bash(data/tests/*)" "Bash(bash data/tests/*)"
+  "Bash(git:*)" "Bash(gh:*)" "Bash(php:*)" "Bash(composer:*)" "Bash(vendor/bin/*)" "Bash(./bash/*)" "Bash(./data/tests/*)" "Bash(data/tests/*)"
   "Bash(npm:*)" "Bash(npx:*)" "Bash(swift:*)" "Bash(bash -n:*)" "Bash(shellcheck:*)" "Bash(node:*)" "Bash(python3:*)" "Bash(docker:*)" "Bash(bin/yaup:*)"
   "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)"
   "Bash(wc:*)" "Bash(sort:*)" "Bash(diff:*)" "Bash(jq:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)"
