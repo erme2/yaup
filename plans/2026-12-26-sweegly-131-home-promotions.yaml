@@ -1,0 +1,52 @@
+schema_version: 1
+id: 2026-12-26-sweegly-131-home-promotions
+title: "feature: first-party Home promotions table, map and read rule (erme2/sweegly#131, erme2/Pane#311)"
+status: proposed
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+
+context:
+  summary: >
+    The owner accepted Efesto's proposals of 20 December for erme2/sweegly#131. Sweegly gets
+    the promotions table and map; Pane gets one rule so signed-in members can read it.
+scope:
+  included:
+    - "Sweegly: an additive promotions migration and map with title, body, priority, starts_on, ends_on, cta_kind (in_app or web) and cta_target. A table CHECK limits in-app targets to known route names and web targets to https."
+    - "Sweegly: a published named query that takes today's date, filters on starts_on and ends_on (null end is open-ended) and sorts by priority. Shared synthetic response fixtures for Home and Latte."
+    - "Pane: 'promotions' => ['read' => true] in config/pane_access.php, with tests that ordinary members can read and cannot write."
+  excluded:
+    - "Draft state, an environment column, hiding future promotions from members, audience targeting, paid ads, retailer logos, analytics, Home and Latte UI, releases and deployments."
+  files:
+    - data/migrations/
+    - data/maps/sweegly.json
+    - data/docs/data-model.md
+    - data/tests/
+    - config/pane_access.php
+    - tests/Feature/crud/
+
+implementation_steps:
+  - "Pin current Sweegly, Pane and Deploy revisions."
+  - "Add the Sweegly data slice and fixtures, then the Pane rule in its own PR."
+  - "Verify both together on the disposable stack with synthetic rows."
+
+verification_plan:
+  - "bash data/tests/migrate_test.sh and bash data/tests/maps_test.sh, on fresh, upgrade and repeat installs."
+  - "The published query covers expired, current, future and open-ended rows, and priority order."
+  - "An ordinary member can read and is refused create, update and delete. An admin can write."
+  - "Pane focused tests, full suite, static analysis and Pint."
+
+risks:
+  - "Members can read a scheduled promotion before its start date. The owner accepted this on 26 December 2026; staff must not enter anything confidential."
+  - "The Pane rule must not be served before the matching Sweegly map is installed."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []

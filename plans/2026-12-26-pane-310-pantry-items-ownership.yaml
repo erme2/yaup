@@ -1,0 +1,49 @@
+schema_version: 1
+id: 2026-12-26-pane-310-pantry-items-ownership
+title: "feature: owner rule for Sweegly's pantry_items (erme2/Pane#310)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-27T08:52:14Z'
+  approval_commit: null
+  approval_note: >
+    The owner approved only the local Pane #310 implementation and disposable testing
+    with two synthetic members. This does not approve the promotions plan, a deployment,
+    a release, or any change in a shared environment.
+
+context:
+  summary: >
+    The approved plan for erme2/sweegly#150 excludes Pane permission changes and stops
+    without this rule. It extends the owner rule of erme2/Pane#305 to one more table.
+    The stamp option already exists.
+scope:
+  included:
+    - "Add an owner rule for pantry_items in config/pane_access.php, keyed by membership_id with stamp true."
+    - "Add focused tests with two distinct ordinary members, in the style of PantryOwnershipTest."
+  excluded:
+    - "Other access rules or application code, the Sweegly table and map (erme2/sweegly#150), UI, purchase transfers, releases and deployments."
+  files:
+    - config/pane_access.php
+    - tests/Feature/crud/
+
+implementation_steps:
+  - "Pin the current Pane revision and confirm the existing owner and stamp behaviour is unchanged since #306."
+  - "Add the rule and its tests using synthetic data."
+
+verification_plan:
+  - "Each member can create, list, edit and delete their own rows. A create without membership_id, or naming the other member, is stored as the signed-in member's."
+  - "Cross-member reads, edits, deletes and reassignment are refused and leave rows unchanged."
+  - "Run the focused tests, the full suite, static analysis and Pint."
+
+risks:
+  - "Pane does not check that section_id belongs to the same member. The composite key in erme2/sweegly#150 must enforce it before the map is exposed."
+
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
