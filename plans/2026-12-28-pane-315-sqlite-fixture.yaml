@@ -4,7 +4,7 @@ title: "test: restore the SQLite contract fixture regression (erme2/Pane#315)"
 status: approved
 approval:
   approved: true
-  approver: null
+  approver: erme2
   approved_at: 2026-12-28T21:15:00Z
   approval_commit: null
   approval_note: null
