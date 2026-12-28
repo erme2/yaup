@@ -1,0 +1,47 @@
+schema_version: 1
+id: 2026-12-28-sweegly-44-list-sharing-local
+title: "feature: build local list-sharing screens against Pane fixtures (erme2/sweegly#44)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T11:22:04Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved the local Sweegly #44 plan for Dioniso in ChatGPT on
+    2026-12-28. Use synthetic data only, with no deployment or enablement
+    of sharing in any deployed environment.
+context:
+  summary: >
+    Pane PR #303 merged the versioned membership contract and docs/api-list-sharing.md.
+    Pane #246 remains open for its remaining acceptance and rollout; that does not
+    block the local fixture-backed UI. The Sweegly role migration and map are already merged.
+scope:
+  included:
+    - "Implement list-sharing screens and role-aware controls against the documented fixture contract using synthetic owner, editor, reader and non-member identities."
+    - "Support owner invite, remove and role changes, non-owner self-leave, and explicit owner handover. Keep ownership distinct from edit rights; refresh on reopening."
+    - "Show server errors without falsely displaying success; protect the last-editor state and do not offer controls to unauthorised roles."
+    - "Use the documented compatible Pane and Sweegly pins for a disposable, local integration check, if available."
+  excluded:
+    - "Any schema or backend change, live sync, real accounts, real invitations, deployed dev/staging/prod or enabling sharing in a release. Sweegly #41 remains the gate for exposing sharing."
+  files:
+    - app/app/
+    - app/components/
+    - app/lib/
+implementation_steps:
+  - "Pin current Sweegly, Pane and Deploy revisions. Read Pane docs/api-list-sharing.md; do not invent routes or infer ownership from edit."
+  - "Exercise the four roles with local synthetic fixtures. Keep UI entry points inactive in all deployed configurations."
+  - "Record exact refs, test results and remaining dev checks separately."
+verification_plan:
+  - "Run Sweegly data migration and map tests, app tests and TypeScript."
+  - "Test fixtures for owner controls, editor rights, read-only controls, inaccessible lists, last-editor rejection with unchanged UI, successful handover, and refresh-on-open."
+  - "Check the screens on mobile web and local iOS where available. If possible, verify the same flows on disposable Pane via Deploy. No real services or accounts."
+  - "Remove temporary containers and volumes; distinguish fixture coverage from real local integration and unverified dev rollout."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
