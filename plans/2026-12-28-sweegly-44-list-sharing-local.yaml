@@ -1,0 +1,50 @@
+schema_version: 1
+id: 2026-12-28-sweegly-44-list-sharing-local
+title: "feature: build local list-membership screens against Pane fixtures (erme2/sweegly#44)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T12:04:42Z'
+  approval_commit: null
+  approval_note: >
+    Arduino reapproved the revised local-only scope on 2026-12-28:
+    management of existing list members only, with synthetic fixtures.
+    Invitations, real accounts, deployment and sharing enablement stay excluded.
+context:
+  summary: >
+    Pane PR #303 merged the membership operations. Pane #246 remains open
+    for remaining acceptance and rollout. Sweegly's role migration and map
+    are already merged. The client has a verified filtered list-members read.
+scope:
+  included:
+    - "Build fixture-backed membership screens for existing members: owner remove/change role and explicit handover, and non-owner self-leave. Ownership is distinct from edit; refresh on reopening."
+    - "Use synthetic owner, editor, reader and non-member sessions. Handle refused or stale writes without showing false success; keep the last-editor guard."
+    - "Verify in a disposable local Pane/Deploy stack against the pinned compatible data ref where available."
+  excluded:
+    - "Do not build invite, recipient lookup or add-member UI, including manual UUID entry. Track the invitation design separately in erme2/Pane#314."
+    - "No backend or schema changes, real accounts, live sync, deployed test environments, or sharing enablement. Sweegly #41 remains the release gate."
+  files:
+    - app/app/
+    - app/components/
+    - app/lib/
+implementation_steps:
+  - "Pin Pane, Sweegly and Deploy revisions. Reuse the existing client call GET /crud/list_members?filter[list_id]=<id>&limit=<n>&page=<n> and read all pages. The bare list_id parameter is not a filter."
+  - "Treat a signed-in non-member's empty 200 as no visible membership rows; render no member controls and never infer access from it. Handle authentication failures separately and leave the API's write refusals unchanged."
+  - "Use the documented supported member mutation and handover routes; the known member-read documentation discrepancy is tracked in erme2/Pane#313."
+verification_plan:
+  - "Run Sweegly migration and map tests, app tests and TypeScript locally."
+  - "With a synthetic account that belongs to two lists, verify the requested list's paged members contain no rows of the other list. A signed-in non-member gets an empty 200 and no member controls. Do not stub a 403 for that read."
+  - "Verify owner/editor/reader permissions, owner-only role change/removal and handover, self-leave, last-editor rejection with no change, and refresh-on-open. Test mobile web and local iOS where available."
+  - "Record the exact refs, distinguish fixture and local Pane validation, and remove temporary containers and volumes. No deployed rollout."
+risks:
+  - "A bare list_id query can mix membership rows across different lists. Verify the actual filtered response, not only fixture rendering."
+  - "Invitations and public sharing depend on separate work; do not imply that the full sharing flow has shipped."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
