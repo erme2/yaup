@@ -1,0 +1,42 @@
+schema_version: 1
+id: 2026-12-28-pane-315-sqlite-fixture
+title: "test: restore the SQLite contract fixture regression (erme2/Pane#315)"
+status: proposed
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+context:
+  summary: >
+    Pane #312 is held by a pre-existing failure in ContractFixturesTest:
+    unchanged main f5b695b returns 404 where the shared fixture expects 403.
+    Carbon is not the cause. Restore the baseline first, in a separate change.
+scope:
+  included:
+    - "Reproduce on current Pane main using PHP 8.5 and a freshly migrated local SQLite database."
+    - "Verify the fixture request and test setup against the documented contract; make the smallest test-only correction if supported by the evidence."
+  excluded:
+    - "Changes to production routes, authentication or CSRF protection; weakening or skipping assertions; dependency updates; deployed environments."
+  files:
+    - tests/Feature/ContractFixturesTest.php
+    - tests/Support/ContractFixture.php
+    - phpunit.xml
+implementation_steps:
+  - "Verify the approved plan on Yaup main. Pin the Pane and Deploy refs, reproduce the focused failure on unmodified main, and record evidence."
+  - "Identify whether the setup is exercising the intended contract. Preserve the 403 assertion. If fixing this requires production code or changes to the shared contract, stop and seek approval for a separate scope."
+  - "Keep the patch independent of the Carbon lockfile. Clean up temporary databases and containers."
+verification_plan:
+  - "Run the focused ContractFixturesTest and the full SQLite suite in a fresh disposable environment after the change; record baseline and final counts."
+  - "Run the matching contract or integration checks on disposable MySQL and MariaDB. Confirm no dependency or production changes."
+  - "After this change merges, rerun Pane #312 separately, including its Composer audit and database checks. Do not claim unrelated advisories are resolved."
+risks:
+  - "A green test is not useful if it checks the wrong route or drops the expected security assertion. Stop if test-only repair cannot preserve the intended contract."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
