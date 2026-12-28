@@ -1,15 +1,16 @@
 schema_version: 1
 id: 2026-12-28-sweegly-44-list-sharing-local
 title: "feature: build local list-membership screens against Pane fixtures (erme2/sweegly#44)"
-status: proposed
+status: approved
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T12:04:42Z'
   approval_commit: null
   approval_note: >
-    The 2026-12-28 approval covered the earlier plan. The narrowed invite
-    scope and corrected member-read contract require fresh owner approval.
+    Arduino reapproved the revised local-only scope on 2026-12-28:
+    management of existing list members only, with synthetic fixtures.
+    Invitations, real accounts, deployment and sharing enablement stay excluded.
 context:
   summary: >
     Pane PR #303 merged the membership operations. Pane #246 remains open
