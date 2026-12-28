@@ -1,11 +1,11 @@
 schema_version: 1
 id: 2026-12-28-pane-315-sqlite-fixture
 title: "test: restore the SQLite contract fixture regression (erme2/Pane#315)"
-status: proposed
+status: approved
 approval:
-  approved: false
+  approved: true
   approver: null
-  approved_at: null
+  approved_at: 2026-12-28T21:15:00Z
   approval_commit: null
   approval_note: null
 context:
