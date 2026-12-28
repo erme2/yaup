@@ -1,42 +1,44 @@
 schema_version: 1
 id: 2026-12-28-sweegly-44-list-sharing-local
-title: "feature: build local list-sharing screens against Pane fixtures (erme2/sweegly#44)"
-status: approved
+title: "feature: build local list-membership screens against Pane fixtures (erme2/sweegly#44)"
+status: proposed
 approval:
-  approved: true
-  approver: erme2
-  approved_at: '2026-12-28T11:22:04Z'
+  approved: false
+  approver: null
+  approved_at: null
   approval_commit: null
   approval_note: >
-    Arduino approved the local Sweegly #44 plan for Dioniso in ChatGPT on
-    2026-12-28. Use synthetic data only, with no deployment or enablement
-    of sharing in any deployed environment.
+    The 2026-12-28 approval covered the earlier plan. The narrowed invite
+    scope and corrected member-read contract require fresh owner approval.
 context:
   summary: >
-    Pane PR #303 merged the versioned membership contract and docs/api-list-sharing.md.
-    Pane #246 remains open for its remaining acceptance and rollout; that does not
-    block the local fixture-backed UI. The Sweegly role migration and map are already merged.
+    Pane PR #303 merged the membership operations. Pane #246 remains open
+    for remaining acceptance and rollout. Sweegly's role migration and map
+    are already merged. The client has a verified filtered list-members read.
 scope:
   included:
-    - "Implement list-sharing screens and role-aware controls against the documented fixture contract using synthetic owner, editor, reader and non-member identities."
-    - "Support owner invite, remove and role changes, non-owner self-leave, and explicit owner handover. Keep ownership distinct from edit rights; refresh on reopening."
-    - "Show server errors without falsely displaying success; protect the last-editor state and do not offer controls to unauthorised roles."
-    - "Use the documented compatible Pane and Sweegly pins for a disposable, local integration check, if available."
+    - "Build fixture-backed membership screens for existing members: owner remove/change role and explicit handover, and non-owner self-leave. Ownership is distinct from edit; refresh on reopening."
+    - "Use synthetic owner, editor, reader and non-member sessions. Handle refused or stale writes without showing false success; keep the last-editor guard."
+    - "Verify in a disposable local Pane/Deploy stack against the pinned compatible data ref where available."
   excluded:
-    - "Any schema or backend change, live sync, real accounts, real invitations, deployed dev/staging/prod or enabling sharing in a release. Sweegly #41 remains the gate for exposing sharing."
+    - "Do not build invite, recipient lookup or add-member UI, including manual UUID entry. Track the invitation design separately in erme2/Pane#314."
+    - "No backend or schema changes, real accounts, live sync, deployed test environments, or sharing enablement. Sweegly #41 remains the release gate."
   files:
     - app/app/
     - app/components/
     - app/lib/
 implementation_steps:
-  - "Pin current Sweegly, Pane and Deploy revisions. Read Pane docs/api-list-sharing.md; do not invent routes or infer ownership from edit."
-  - "Exercise the four roles with local synthetic fixtures. Keep UI entry points inactive in all deployed configurations."
-  - "Record exact refs, test results and remaining dev checks separately."
+  - "Pin Pane, Sweegly and Deploy revisions. Reuse the existing client call GET /crud/list_members?filter[list_id]=<id>&limit=<n>&page=<n> and read all pages. The bare list_id parameter is not a filter."
+  - "Treat a signed-in non-member's empty 200 as no visible membership rows; render no member controls and never infer access from it. Handle authentication failures separately and leave the API's write refusals unchanged."
+  - "Use the documented supported member mutation and handover routes; the known member-read documentation discrepancy is tracked in erme2/Pane#313."
 verification_plan:
-  - "Run Sweegly data migration and map tests, app tests and TypeScript."
-  - "Test fixtures for owner controls, editor rights, read-only controls, inaccessible lists, last-editor rejection with unchanged UI, successful handover, and refresh-on-open."
-  - "Check the screens on mobile web and local iOS where available. If possible, verify the same flows on disposable Pane via Deploy. No real services or accounts."
-  - "Remove temporary containers and volumes; distinguish fixture coverage from real local integration and unverified dev rollout."
+  - "Run Sweegly migration and map tests, app tests and TypeScript locally."
+  - "With a synthetic account that belongs to two lists, verify the requested list's paged members contain no rows of the other list. A signed-in non-member gets an empty 200 and no member controls. Do not stub a 403 for that read."
+  - "Verify owner/editor/reader permissions, owner-only role change/removal and handover, self-leave, last-editor rejection with no change, and refresh-on-open. Test mobile web and local iOS where available."
+  - "Record the exact refs, distinguish fixture and local Pane validation, and remove temporary containers and volumes. No deployed rollout."
+risks:
+  - "A bare list_id query can mix membership rows across different lists. Verify the actual filtered response, not only fixture rendering."
+  - "Invitations and public sharing depend on separate work; do not imply that the full sharing flow has shipped."
 completion:
   completed_at: null
   summary: null
