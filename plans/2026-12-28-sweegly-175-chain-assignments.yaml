@@ -1,0 +1,43 @@
+schema_version: 1
+id: 2026-12-28-sweegly-175-chain-assignments
+title: "data: support chain assignment on list items (erme2/sweegly#175)"
+status: proposed
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+context:
+  summary: >
+    The beta assigns list items to supermarket chains, not physical branches.
+    Finish the unpublished Sweegly data draft without changing branch data,
+    and separate real UK chain seeding into erme2/sweegly#177.
+scope:
+  included:
+    - "Add a nullable indexed list_items.chain_id FK and map field using the existing chains catalogue. Backfill once from valid existing branches without changing shop_id or updated_at; explicit clear stays cleared."
+    - "Finish local schema, migration, map and Pane API coverage using synthetic fixtures. Retain existing editor/read-only permissions."
+  excluded:
+    - "Catalogue seeds for real UK chains, branch import, price handling, frontend and purchase confirmation."
+    - "Pane core changes, live data, deployment or broadening runner permissions."
+  files:
+    - data/migrations/
+    - data/maps/sweegly.json
+    - data/tests/
+    - data/docs/data-model.md
+implementation_steps:
+  - "Verify the plan is approved on Yaup main before changing the draft. Pin Sweegly, Pane and Deploy refs. Keep the additive schema and one-time backfill; remove the real starter-chain seed from this unpublished migration and leave erme2/sweegly#177 responsible for that catalogue."
+  - "Add schema assertions for nullable chain_id, its index and foreign key. If migrations are used for synthetic fixtures, keep them in data/tests/fixtures/migrations and load them explicitly in local disposable tests only."
+  - "Use dbmate on the existing runner PATH and set BUILDX_CONFIG to a fresh writable temporary directory for the disposable build if needed. Do not change Docker credentials, broaden sandbox permissions or touch deployed databases."
+verification_plan:
+  - "Run bash data/tests/migrate_test.sh, bash data/tests/maps_test.sh and bash data/tests/schema_test.sh against a throwaway MariaDB/MySQL database. Verify migration up, rollback and reapply."
+  - "In disposable Pane verify editor create/assign/change/clear, group add, reload and first edits, reader access without writes, existing branch recovery, unresolvable items, explicit clear after transition, and empty catalogue. Record exact refs and remove the test stack and volumes."
+risks:
+  - "Do not reconstruct an assignment on every read or discard the legacy branch ID. A production schema migration must never load test fixtures or real catalogue seeds owned by #177."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
