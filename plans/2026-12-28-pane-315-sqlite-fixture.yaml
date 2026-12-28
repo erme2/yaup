@@ -1,0 +1,44 @@
+schema_version: 1
+id: 2026-12-28-pane-315-sqlite-fixture
+title: "test: restore the SQLite contract fixture regression (erme2/Pane#315)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: 2026-12-28T21:15:00Z
+  approval_commit: null
+  approval_note: null
+context:
+  summary: >-
+    The review of unmodified Pane f5b695b found that the CI-style SQLite command
+    with APP_ENV unset passes (9 focused; 776 passed, 24 skipped across the suite).
+    With APP_ENV explicitly set to testing, one fixture returns 404 instead of
+    the required 403 (775 passed, 24 skipped, 1 failed across the suite).
+    This is a test-environment discrepancy, not a general failure on main.
+scope:
+  included:
+    - "Check both SQLite invocations with PHP 8.5 on freshly migrated disposable databases."
+    - "Make the smallest fixture-local setup correction in ContractFixturesTest.php that keeps the expected 403."
+  excluded:
+    - "Changes to phpunit.xml, shared fixtures, global test configuration, production routes, authentication or CSRF; weakening or skipping assertions; dependency updates; deployed environments."
+  files:
+    - tests/Feature/ContractFixturesTest.php
+implementation_steps:
+  - "Verify the approved plan on Yaup main. Pin Pane and Deploy refs and record baseline results on unmodified Pane main for both invocations in verification_plan."
+  - "Scope any application-environment override to the affected test, restoring the previous environment afterward. Preserve the intended fixture request and 403 assertion. If the fix requires changes outside the listed file, stop and seek approval."
+  - "Keep the patch independent of the Carbon lockfile. Clean up temporary databases and containers."
+verification_plan:
+  - "Before and after the patch, run the focused test (append --filter=ContractFixturesTest) and full suite using env -u APP_ENV php artisan test --env=testing, the CI-style invocation."
+  - "Before and after the patch, run the focused test (append --filter=ContractFixturesTest) and full suite using APP_ENV=testing php artisan test --env=testing. Use fresh disposable SQLite state for each run and record refs, commands, counts and the 403 result."
+  - "Run matching contract or integration checks against disposable MySQL and MariaDB. Confirm no dependency, global test configuration or production changes."
+  - "Pane #312 is independent: its existing lockfile draft can be rechecked separately using the CI-style invocation without waiting for #315. Do not mark #312 green without evidence from that draft or claim unrelated advisories are resolved."
+risks:
+  - "The CI-style invocation alone will not reproduce the discrepancy. Require both SQLite invocations; do not change global settings or the expected 403."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
