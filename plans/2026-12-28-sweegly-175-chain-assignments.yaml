@@ -1,12 +1,15 @@
 schema_version: 1
 id: 2026-12-28-sweegly-175-chain-assignments
 title: "data: support chain assignment on list items (erme2/sweegly#175)"
-status: proposed
+status: approved
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T15:48:33Z'
   approval_commit: null
+  approval_note: >
+    Arduino approved the local-only data implementation and disposable Pane tests.
+    Real UK catalogue seeding stays in Sweegly #177. No deploy or wider runner permissions.
 context:
   summary: >
     The beta assigns list items to supermarket chains, not physical branches.
