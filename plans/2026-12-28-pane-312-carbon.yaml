@@ -1,0 +1,40 @@
+schema_version: 1
+id: 2026-12-28-pane-312-carbon
+title: "bugfix: update Carbon to clear the Composer audit (erme2/Pane#312)"
+status: approved
+approval:
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T11:34:34Z'
+  approval_commit: null
+  approval_note: >
+    Arduino approved the separate compatible Carbon update for local validation only.
+    No deployment, broader dependency refresh, or audit exceptions.
+context:
+  summary: >
+    Pane #310 is blocked before publication by two advisories in the existing
+    nesbot/carbon 3.15.2 lock entry. A disposable PHP 8.5 compatibility check showed
+    that 3.17.0 resolves alone and clears the locked audit.
+scope:
+  included:
+    - "Update only nesbot/carbon to 3.17.0 using Composer on PHP 8.5; submit a separate dependency PR."
+  excluded:
+    - "Pane ownership changes, composer.json or unrelated dependencies, audit exceptions, and all deployments."
+  files:
+    - composer.lock
+implementation_steps:
+  - "Confirm the latest main lockfile is still affected. Pin the first patched compatible release in a targeted Composer update with minimal changes."
+  - "Review the lockfile diff; confirm no unrelated package change. Validate locally on PHP 8.5 and open the dependency PR after the plan is integrated."
+  - "After the dependency fix is merged, Efesto retests his existing Pane #310 ownership branch on the new main before publishing it."
+verification_plan:
+  - "composer validate --no-interaction and composer audit --locked --no-interaction"
+  - "Install from the lockfile with PHP 8.5; run composer analyse and bash ./bash/test.sh -o no -f no in isolated SQLite."
+  - "Run the Pane CI integration checks in disposable MySQL and MariaDB if available; report any pending checks before review."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
