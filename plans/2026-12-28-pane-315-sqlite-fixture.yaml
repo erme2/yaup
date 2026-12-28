@@ -1,12 +1,15 @@
 schema_version: 1
 id: 2026-12-28-pane-315-sqlite-fixture
 title: "test: restore the SQLite contract fixture regression (erme2/Pane#315)"
-status: proposed
+status: approved
 approval:
-  approved: false
-  approver: null
-  approved_at: null
+  approved: true
+  approver: erme2
+  approved_at: '2026-12-28T20:19:41Z'
   approval_commit: null
+  approval_note: >
+    Arduino approved local-only test repair subject to preserving the expected
+    403 and production behavior. No Carbon changes or deployment.
 context:
   summary: >
     Pane #312 is held by a pre-existing failure in ContractFixturesTest:
