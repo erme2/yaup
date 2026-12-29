@@ -1,0 +1,59 @@
+schema_version: 1
+id: 2026-12-29-pane-312-dependency-audit
+title: "bugfix: update four locked packages to clear the Composer audit (erme2/Pane#312)"
+status: proposed
+approval:
+  approved: false
+  approver: null
+  approved_at: null
+  approval_commit: null
+  approval_note: null
+context:
+  summary: >-
+    The Pane CI test job stops at composer audit --locked, before PHPStan and the
+    SQLite suite. On PR #316 (0c486dd) it reported six advisories in four packages.
+    The lockfile is unchanged in that PR, so any PR from main f5b695b is affected.
+    The approved plan 2026-12-28-pane-312-carbon covers only Carbon. Three more
+    packages now have advisories. If approved, this plan replaces that one.
+  advisories:
+    - "nesbot/carbon 3.15.2: PKSA-b3p7-s4gx-q5h5, PKSA-nd2j-dhbc-377c (affected <3.17.0)"
+    - "egulias/email-validator 4.0.5: PKSA-q5t3-8g8c-p7t9, PKSA-vkg8-98zx-4wms (affected <=4.0.5)"
+    - "league/commonmark 2.11.4: PKSA-xfng-ksst-nh51 (affected >=2.3.0,<2.12.0)"
+    - "nette/utils 4.1.6: PKSA-n1cr-865k-z8y6 (affected >=4.1.0,<4.1.7)"
+  evidence: >-
+    Checked by reading the CI log, the lockfile and the upstream release tags. The
+    requirements declared by the target versions fit the current lock. Composer
+    resolution, installation and tests have not been run for this set.
+scope:
+  included:
+    - "Update only nesbot/carbon to 3.17.0, egulias/email-validator to 4.0.7, league/commonmark to 2.12.0 and nette/utils to 4.1.7, in one lockfile-only Pane PR."
+  excluded:
+    - "composer.json, any other package, audit exceptions or CI changes, application code, the #316 test change, the #310 ownership change, and all deployments."
+  files:
+    - composer.lock
+implementation_steps:
+  - "Confirm this approved plan is on Yaup main. Rerun composer audit --locked on current Pane main; if the advisories or fixed versions differ from this plan, stop and ask."
+  - "On PHP 8.5 run: composer update nesbot/carbon:3.17.0 egulias/email-validator:4.0.7 league/commonmark:2.12.0 nette/utils:4.1.7 --no-scripts"
+  - "Review the diff. Only those four package entries may change. If Composer needs another package or a composer.json change, stop and seek approval."
+  - "Do not use email-validator 4.0.6. It is outside the published affected range, but the CRLF checks in comments and domain literals first appear in the 4.0.7 source."
+  - "Open a lockfile-only Pane PR that closes #312. Do not merge it until the owner has decided how to handle the automatic deployment described under risks."
+  - "After it lands, update #316 with main and rerun its checks, then retest #310."
+verification_plan:
+  - "composer validate --no-interaction and composer audit --locked --no-interaction, with no advisories and no exceptions."
+  - "Install from the lockfile on PHP 8.5, then run composer analyse and ./bash/test.sh -o no -f no on fresh disposable SQLite. Record refs and counts."
+  - "Until #316 lands, APP_ENV=testing still gives the known 404 in ContractFixturesTest. Use the CI-style command with APP_ENV unset and report that case separately."
+  - "Run the Pane CI integration and lock tests on disposable MySQL 8.4 and MariaDB 11.4."
+  - "Check that invitation and other email address validation tests still pass, since email-validator now rejects more malformed addresses."
+  - "Confirm in GitHub Actions that the audit step passes and that the SQLite step actually runs."
+risks:
+  - "Merging to Pane main starts cleanup-stale-refs.yml and, when that succeeds, deploy-hostinger.yml, which deploys to production and runs migrations. This plan does not authorize a deployment. The owner must decide before any merge."
+  - "commonmark 2.12.0 changes some Markdown parsing and limits embeds to 20 per document by default. A search of Pane app, config, routes and tests found no direct use, but Laravel can use it for Markdown mail."
+  - "New advisories may be published before the PR lands. Do not widen the package list without a new approval."
+completion:
+  completed_at: null
+  summary: null
+  changed_files: []
+  validation_results: []
+  deviations: []
+  unresolved_risks: []
+  next_steps: []
